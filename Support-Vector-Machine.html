@@ -1,0 +1,2922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Vector Machines (SVMs) - Comprehensive Guide</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --dark-bg: #2c3e50;
+            --text-color: #333;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background-color: var(--dark-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand, .nav-link {
+            color: white !important;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+        }
+        
+        .section {
+            padding: 60px 0;
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--secondary-color);
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background-color: var(--primary-color);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .formula-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .math-block {
+            font-family: 'Courier New', monospace;
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        
+        .highlight {
+            background-color: #fff3cd;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 2px;
+            height: 100%;
+            background: var(--primary-color);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .timeline-content {
+            position: relative;
+            width: 45%;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .timeline-item:nth-child(odd) .timeline-content {
+            margin-left: auto;
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .footer {
+            background-color: var(--dark-bg);
+            color: white;
+            padding: 40px 0;
+        }
+        
+        .footer a {
+            color: #bbb;
+        }
+        
+        .footer a:hover {
+            color: white;
+        }
+        
+        .tab-content {
+            padding: 20px;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+        
+        .interactive-demo {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        
+        .question-card {
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .question-card:hover {
+            transform: translateX(5px);
+        }
+        
+        .question-type {
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        
+        .one-word {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .conceptual {
+            background-color: #e8f5e9;
+            color: #388e3c;
+        }
+        
+        .mathematical {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .practical {
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+        }
+        
+        .comparison {
+            background-color: #e0f2f1;
+            color: #00796b;
+        }
+        
+        .parameter {
+            background-color: #fce4ec;
+            color: #c2185b;
+        }
+        
+        .advanced {
+            background-color: #e8eaf6;
+            color: #3f51b5;
+        }
+        
+        .question-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .question-answer.show {
+            max-height: 500px;
+        }
+        
+        .toggle-answer {
+            cursor: pointer;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .parameter-card {
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .parameter-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .parameter-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .parameter-effect {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .parameter-value {
+            display: inline-block;
+            padding: 3px 8px;
+            background-color: #e3f2fd;
+            color: #1976d2;
+            border-radius: 4px;
+            font-weight: 600;
+            margin: 0 3px;
+        }
+        
+        .visualization-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .visualization-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+        }
+        
+        .parameter-slider {
+            margin: 20px 0;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .slider-value {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .kernel-visualization {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .kernel-example {
+            text-align: center;
+            margin: 10px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .kernel-example h5 {
+            margin-top: 10px;
+            color: var(--secondary-color);
+        }
+        
+        .decision-boundary {
+            position: relative;
+            height: 250px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .data-point {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .class-1 {
+            background-color: #3498db;
+        }
+        
+        .class-2 {
+            background-color: #e74c3c;
+        }
+        
+        .decision-line {
+            position: absolute;
+            background-color: var(--secondary-color);
+            transform-origin: center;
+        }
+        
+        .margin-line {
+            position: absolute;
+            background-color: rgba(52, 152, 219, 0.3);
+            transform-origin: center;
+        }
+        
+        .parameter-comparison {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .parameter-example {
+            flex: 1;
+            min-width: 200px;
+            margin: 10px;
+            text-align: center;
+        }
+        
+        .parameter-example h5 {
+            margin-top: 10px;
+            color: var(--secondary-color);
+        }
+        
+        .parameter-example p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .transformation-visualization {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .transformation-step {
+            text-align: center;
+            margin: 10px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .transformation-arrow {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin: 0 10px;
+        }
+        
+        .axis {
+            stroke: #333;
+            stroke-width: 2;
+        }
+        
+        .axis-label {
+            font-size: 12px;
+            fill: #333;
+        }
+        
+        .grid-line {
+            stroke: #ddd;
+            stroke-width: 1;
+            stroke-dasharray: 2,2;
+        }
+        
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 30px;
+            }
+            
+            .timeline-content {
+                width: calc(100% - 60px);
+                margin-left: 60px !important;
+            }
+            
+            .timeline-dot {
+                left: 30px;
+            }
+            
+            .parameter-comparison, .kernel-visualization, .transformation-visualization {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-brain me-2"></i>SVM Guide</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#introduction">Introduction</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#concepts">Key Concepts</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#math">Mathematical Foundation</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#kernels">Kernel Functions</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#parameters">Parameters</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#example">Example</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#applications">Applications</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#questions">Interview Questions</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-4">Support Vector Machines (SVMs)</h1>
+            <p class="lead mb-5">A Comprehensive Guide to Supervised Machine Learning Algorithm for Classification and Regression</p>
+            <a href="#introduction" class="btn btn-light btn-lg">Get Started <i class="fas fa-arrow-down ms-2"></i></a>
+        </div>
+    </section>
+
+    <!-- Introduction Section -->
+    <section id="introduction" class="section">
+        <div class="container">
+            <h2 class="section-title">What are Support Vector Machines?</h2>
+            <div class="row">
+                <div class="col-lg-8">
+                    <p class="lead">Support Vector Machines (SVMs) are powerful supervised machine learning algorithms used for both classification and regression tasks. They are particularly effective in high-dimensional spaces and are well-suited for cases where the number of dimensions exceeds the number of samples.</p>
+                    
+                    <p>At its core, an SVM model is a representation of the examples as points in space, mapped so that the examples of the separate categories are divided by a clear gap that is as wide as possible. New examples are then mapped into that same space and predicted to belong to a category based on which side of the gap they fall.</p>
+                    
+                    <div class="formula-box">
+                        <h5>Hyperplane Equation:</h5>
+                        <div class="math-block">
+                            w · x + b = 0
+                        </div>
+                        <p>Where:</p>
+                        <ul>
+                            <li><span class="highlight">w</span> is the weight vector (normal to the hyperplane)</li>
+                            <li><span class="highlight">x</span> is the feature vector</li>
+                            <li><span class="highlight">b</span> is the bias or intercept term</li>
+                        </ul>
+                    </div>
+                    
+                    <h4 class="mt-4">Example: Classifying Cats and Dogs</h4>
+                    <p>Consider a simple example where we classify animals as cats (+1) or dogs (-1) based on their weight and height:</p>
+                    <div class="formula-box">
+                        <div class="math-block">
+                            3×Weight + 2×Height - 50 = 0
+                        </div>
+                        <p>This hyperplane separates the feature space into two regions. Points above the line are classified as cats, while points below are classified as dogs.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0">Key Characteristics</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Effective in high-dimensional spaces
+                                </li>
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Memory efficient
+                                </li>
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Versatile with different kernel functions
+                                </li>
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Works well with clear margin of separation
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Concepts Section -->
+    <section id="concepts" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">Key Concepts in SVM</h2>
+            <div class="row">
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-bullseye fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Support Vectors</h5>
+                            <p class="card-text">Data points that are closest to the hyperplane and influence its position and orientation. These points are critical to the model's decision boundary.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-ruler-horizontal fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Margin</h5>
+                            <p class="card-text">The distance between the hyperplane and the nearest data points from either class. SVM aims to maximize this margin to improve classification confidence.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Hard Margin</h5>
+                            <p class="card-text">Assumes that the data is perfectly linearly separable. The SVM finds the hyperplane that perfectly separates the classes with maximum margin.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-cloud fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Soft Margin</h5>
+                            <p class="card-text">Allows for some misclassification of data points, making it suitable for non-linearly separable data. Introduces a penalty parameter C for misclassification.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mathematical Foundation Section -->
+    <section id="math" class="section">
+        <div class="container">
+            <h2 class="section-title">Mathematical Foundation</h2>
+            <div class="row">
+                <div class="col-lg-12">
+                    <p>The mathematical foundation of SVM involves optimization problems that aim to find the optimal hyperplane. Let's explore the key mathematical concepts:</p>
+                    
+                    <div class="accordion" id="mathAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingOne">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                    Optimization Problem
+                                </button>
+                            </h2>
+                            <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#mathAccordion">
+                                <div class="accordion-body">
+                                    <p>The SVM optimization problem can be formulated as:</p>
+                                    <div class="math-block">
+                                        Minimize: ½||w||²<br>
+                                        Subject to: yᵢ(w·xᵢ + b) ≥ 1 for all i
+                                    </div>
+                                    <p>Where yᵢ is the class label (+1 or -1) of the i-th training example.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingTwo">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                    Lagrangian Formulation
+                                </button>
+                            </h2>
+                            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#mathAccordion">
+                                <div class="accordion-body">
+                                    <p>Using Lagrange multipliers (αᵢ), the problem becomes:</p>
+                                    <div class="math-block">
+                                        L(w,b,α) = ½||w||² - Σαᵢ[yᵢ(w·xᵢ + b) - 1]
+                                    </div>
+                                    <p>The solution is found by setting the partial derivatives to zero:</p>
+                                    <div class="math-block">
+                                        ∂L/∂w = 0 → w = Σαᵢyᵢxᵢ<br>
+                                        ∂L/∂b = 0 → Σαᵢyᵢ = 0
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="headingThree">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                    Dual Problem
+                                </button>
+                            </h2>
+                            <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#mathAccordion">
+                                <div class="accordion-body">
+                                    <p>The dual formulation of the SVM problem:</p>
+                                    <div class="math-block">
+                                        Maximize: Σαᵢ - ½ΣΣαᵢαⱼyᵢyⱼ(xᵢ·xⱼ)<br>
+                                        Subject to: αᵢ ≥ 0 and Σαᵢyᵢ = 0
+                                    </div>
+                                    <p>This formulation allows for the use of kernel functions to handle non-linearly separable data.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kernel Functions Section -->
+    <section id="kernels" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">Kernel Functions</h2>
+            <p>Kernel functions are a crucial component of SVMs that allow them to handle non-linearly separable data. They transform the input data into a higher-dimensional space where it becomes linearly separable.</p>
+            
+            <div class="formula-box">
+                <h5>Kernel Function Definition:</h5>
+                <p>A kernel function K(xᵢ, xⱼ) computes the dot product of two vectors in a transformed feature space without explicitly performing the transformation:</p>
+                <div class="math-block">
+                    K(xᵢ, xⱼ) = φ(xᵢ)·φ(xⱼ)
+                </div>
+            </p>
+            </div>
+            
+            <!-- Kernel Visualization -->
+            <div class="visualization-container">
+                <h4 class="visualization-title">How Kernel Functions Transform Data</h4>
+                <div class="transformation-visualization">
+                    <div class="transformation-step">
+                        <h5>Original Data</h5>
+                        <svg width="200" height="200" viewBox="0 0 200 200">
+                            <!-- Grid lines -->
+                            <line x1="50" y1="0" x2="50" y2="200" class="grid-line" />
+                            <line x1="100" y1="0" x2="100" y2="200" class="grid-line" />
+                            <line x1="150" y1="0" x2="150" y2="200" class="grid-line" />
+                            <line x1="0" y1="50" x2="200" y2="50" class="grid-line" />
+                            <line x1="0" y1="100" x2="200" y2="100" class="grid-line" />
+                            <line x1="0" y1="150" x2="200" y2="150" class="grid-line" />
+                            
+                            <!-- Axes -->
+                            <line x1="0" y1="100" x2="200" y2="100" class="axis" />
+                            <line x1="100" y1="0" x2="100" y2="200" class="axis" />
+                            
+                            <!-- Axis labels -->
+                            <text x="190" y="95" class="axis-label">x₁</text>
+                            <text x="105" y="10" class="axis-label">x₂</text>
+                            
+                            <!-- Original non-linearly separable data -->
+                            <circle cx="80" cy="80" r="8" fill="#3498db" />
+                            <circle cx="90" cy="70" r="8" fill="#3498db" />
+                            <circle cx="70" cy="90" r="8" fill="#3498db" />
+                            <circle cx="120" cy="120" r="8" fill="#e74c3c" />
+                            <circle cx="130" cy="130" r="8" fill="#e74c3c" />
+                            <circle cx="110" cy="110" r="8" fill="#e74c3c" />
+                            <circle cx="100" cy="100" r="8" fill="#3498db" />
+                            <circle cx="110" cy="90" r="8" fill="#3498db" />
+                            <circle cx="90" cy="110" r="8" fill="#e74c3c" />
+                            <circle cx="120" cy="80" r="8" fill="#e74c3c" />
+                            <circle cx="80" cy="120" r="8" fill="#3498db" />
+                            
+                            <!-- Non-linear decision boundary -->
+                            <circle cx="100" cy="100" r="30" fill="none" stroke="#2c3e50" stroke-width="2" stroke-dasharray="5,5" />
+                        </svg>
+                        <p>Non-linearly separable data in 2D space</p>
+                    </div>
+                    
+                    <div class="transformation-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                    
+                    <div class="transformation-step">
+                        <h5>Kernel Transformation</h5>
+                        <svg width="200" height="200" viewBox="0 0 200 200">
+                            <!-- Grid lines -->
+                            <line x1="50" y1="0" x2="50" y2="200" class="grid-line" />
+                            <line x1="100" y1="0" x2="100" y2="200" class="grid-line" />
+                            <line x1="150" y1="0" x2="150" y2="200" class="grid-line" />
+                            <line x1="0" y1="50" x2="200" y2="50" class="grid-line" />
+                            <line x1="0" y1="100" x2="200" y2="100" class="grid-line" />
+                            <line x1="0" y1="150" x2="200" y2="150" class="grid-line" />
+                            
+                            <!-- Axes -->
+                            <line x1="0" y1="100" x2="200" y2="100" class="axis" />
+                            <line x1="100" y1="0" x2="100" y2="200" class="axis" />
+                            
+                            <!-- Axis labels -->
+                            <text x="190" y="95" class="axis-label">φ(x₁)</text>
+                            <text x="105" y="10" class="axis-label">φ(x₂)</text>
+                            
+                            <!-- Transformation visualization -->
+                            <text x="100" y="100" text-anchor="middle" font-size="16" fill="#2c3e50">φ(x₁, x₂)</text>
+                            <text x="100" y="120" text-anchor="middle" font-size="14" fill="#666">Higher Dimension</text>
+                            
+                            <!-- Arrows showing transformation -->
+                            <path d="M 50 50 Q 100 30 150 50" fill="none" stroke="#3498db" stroke-width="2" />
+                            <path d="M 50 150 Q 100 170 150 150" fill="none" stroke="#e74c3c" stroke-width="2" />
+                        </svg>
+                        <p>Kernel function maps to higher dimension</p>
+                    </div>
+                    
+                    <div class="transformation-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                    
+                    <div class="transformation-step">
+                        <h5>Transformed Data</h5>
+                        <svg width="200" height="200" viewBox="0 0 200 200">
+                            <!-- Grid lines -->
+                            <line x1="50" y1="0" x2="50" y2="200" class="grid-line" />
+                            <line x1="100" y1="0" x2="100" y2="200" class="grid-line" />
+                            <line x1="150" y1="0" x2="150" y2="200" class="grid-line" />
+                            <line x1="0" y1="50" x2="200" y2="50" class="grid-line" />
+                            <line x1="0" y1="100" x2="200" y2="100" class="grid-line" />
+                            <line x1="0" y1="150" x2="200" y2="150" class="grid-line" />
+                            
+                            <!-- Axes -->
+                            <line x1="0" y1="100" x2="200" y2="100" class="axis" />
+                            <line x1="100" y1="0" x2="100" y2="200" class="axis" />
+                            
+                            <!-- Axis labels -->
+                            <text x="190" y="95" class="axis-label">φ(x₁)</text>
+                            <text x="105" y="10" class="axis-label">φ(x₂)</text>
+                            
+                            <!-- Transformed linearly separable data -->
+                            <circle cx="60" cy="60" r="8" fill="#3498db" />
+                            <circle cx="70" cy="50" r="8" fill="#3498db" />
+                            <circle cx="50" cy="70" r="8" fill="#3498db" />
+                            <circle cx="140" cy="140" r="8" fill="#e74c3c" />
+                            <circle cx="150" cy="150" r="8" fill="#e74c3c" />
+                            <circle cx="130" cy="130" r="8" fill="#e74c3c" />
+                            <circle cx="80" cy="80" r="8" fill="#3498db" />
+                            <circle cx="90" cy="70" r="8" fill="#3498db" />
+                            <circle cx="70" cy="90" r="8" fill="#3498db" />
+                            <circle cx="120" cy="120" r="8" fill="#e74c3c" />
+                            <circle cx="110" cy="110" r="8" fill="#e74c3c" />
+                            
+                            <!-- Linear decision boundary -->
+                            <line x1="30" y1="170" x2="170" y2="30" stroke="#2c3e50" stroke-width="2" />
+                            
+                            <!-- Margin lines -->
+                            <line x1="40" y1="160" x2="160" y2="40" stroke="#3498db" stroke-width="1" stroke-dasharray="3,3" />
+                            <line x1="20" y1="180" x2="180" y2="20" stroke="#e74c3c" stroke-width="1" stroke-dasharray="3,3" />
+                        </svg>
+                        <p>Linearly separable in higher dimension</p>
+                    </div>
+                </div>
+            </div>
+            
+            <ul class="nav nav-tabs mt-4" id="kernelTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="linear-tab" data-bs-toggle="tab" data-bs-target="#linear" type="button" role="tab">Linear Kernel</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="polynomial-tab" data-bs-toggle="tab" data-bs-target="#polynomial" type="button" role="tab">Polynomial Kernel</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="rbf-tab" data-bs-toggle="tab" data-bs-target="#rbf" type="button" role="tab">RBF Kernel</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="sigmoid-tab" data-bs-toggle="tab" data-bs-target="#sigmoid" type="button" role="tab">Sigmoid Kernel</button>
+                </li>
+            </ul>
+            
+            <div class="tab-content" id="kernelTabsContent">
+                <div class="tab-pane fade show active" id="linear" role="tabpanel">
+                    <h5>Linear Kernel</h5>
+                    <div class="math-block">
+                        K(xᵢ, xⱼ) = xᵢ·xⱼ
+                    </div>
+                    <p>The linear kernel is the simplest kernel function. It's equivalent to no kernel at all and is used when the data is linearly separable. It's computationally efficient and works well when the number of features is large compared to the number of samples.</p>
+                    
+                    <!-- Linear Kernel Visualization -->
+                    <div class="visualization-container">
+                        <h4 class="visualization-title">Linear Kernel Decision Boundary</h4>
+                        <div class="decision-boundary">
+                            <!-- Grid lines -->
+                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                <line x1="20%" y1="0" x2="20%" y2="100%" class="grid-line" />
+                                <line x1="40%" y1="0" x2="40%" y2="100%" class="grid-line" />
+                                <line x1="60%" y1="0" x2="60%" y2="100%" class="grid-line" />
+                                <line x1="80%" y1="0" x2="80%" y2="100%" class="grid-line" />
+                                <line x1="0" y1="20%" x2="100%" y2="20%" class="grid-line" />
+                                <line x1="0" y1="40%" x2="100%" y2="40%" class="grid-line" />
+                                <line x1="0" y1="60%" x2="100%" y2="60%" class="grid-line" />
+                                <line x1="0" y1="80%" x2="100%" y2="80%" class="grid-line" />
+                                
+                                <!-- Axes -->
+                                <line x1="0" y1="50%" x2="100%" y2="50%" class="axis" />
+                                <line x1="50%" y1="0" x2="50%" y2="100%" class="axis" />
+                                
+                                <!-- Axis labels -->
+                                <text x="95%" y="48%" class="axis-label">x₁</text>
+                                <text x="52%" y="5%" class="axis-label">x₂</text>
+                            </svg>
+                            
+                            <!-- Data points -->
+                            <div class="data-point class-1" style="top: 30%; left: 20%;"></div>
+                            <div class="data-point class-1" style="top: 25%; left: 30%;"></div>
+                            <div class="data-point class-1" style="top: 35%; left: 25%;"></div>
+                            <div class="data-point class-1" style="top: 40%; left: 35%;"></div>
+                            <div class="data-point class-1" style="top: 20%; left: 40%;"></div>
+                            
+                            <div class="data-point class-2" style="top: 70%; left: 60%;"></div>
+                            <div class="data-point class-2" style="top: 75%; left: 70%;"></div>
+                            <div class="data-point class-2" style="top: 65%; left: 65%;"></div>
+                            <div class="data-point class-2" style="top: 80%; left: 75%;"></div>
+                            <div class="data-point class-2" style="top: 60%; left: 80%;"></div>
+                            
+                            <!-- Decision boundary -->
+                            <div class="decision-line" style="top: 50%; left: 10%; width: 80%; height: 2px; transform: rotate(-30deg);"></div>
+                            
+                            <!-- Margin lines -->
+                            <div class="margin-line" style="top: 45%; left: 10%; width: 80%; height: 1px; transform: rotate(-30deg);"></div>
+                            <div class="margin-line" style="top: 55%; left: 10%; width: 80%; height: 1px; transform: rotate(-30deg);"></div>
+                        </div>
+                        <p class="text-center mt-2">The linear kernel creates a straight decision boundary with maximum margin between classes.</p>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="polynomial" role="tabpanel">
+                    <h5>Polynomial Kernel</h5>
+                    <div class="math-block">
+                        K(xᵢ, xⱼ) = (γxᵢ·xⱼ + r)ᵈ
+                    </div>
+                    <p>The polynomial kernel represents the similarity of vectors in a feature space over polynomials of the original variables. The parameters d (degree), r (coef0), and γ (gamma) control the behavior of the kernel.</p>
+                    
+                    <!-- Polynomial Kernel Visualization -->
+                    <div class="visualization-container">
+                        <h4 class="visualization-title">Polynomial Kernel Decision Boundaries</h4>
+                        <div class="kernel-visualization">
+                            <div class="kernel-example">
+                                <div class="decision-boundary">
+                                    <!-- Grid lines -->
+                                    <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                        <line x1="20%" y1="0" x2="20%" y2="100%" class="grid-line" />
+                                        <line x1="40%" y1="0" x2="40%" y2="100%" class="grid-line" />
+                                        <line x1="60%" y1="0" x2="60%" y2="100%" class="grid-line" />
+                                        <line x1="80%" y1="0" x2="80%" y2="100%" class="grid-line" />
+                                        <line x1="0" y1="20%" x2="100%" y2="20%" class="grid-line" />
+                                        <line x1="0" y1="40%" x2="100%" y2="40%" class="grid-line" />
+                                        <line x1="0" y1="60%" x2="100%" y2="60%" class="grid-line" />
+                                        <line x1="0" y1="80%" x2="100%" y2="80%" class="grid-line" />
+                                        
+                                        <!-- Axes -->
+                                        <line x1="0" y1="50%" x2="100%" y2="50%" class="axis" />
+                                        <line x1="50%" y1="0" x2="50%" y2="100%" class="axis" />
+                                        
+                                        <!-- Axis labels -->
+                                        <text x="95%" y="48%" class="axis-label">x₁</text>
+                                        <text x="52%" y="5%" class="axis-label">x₂</text>
+                                    </svg>
+                                    
+                                    <!-- Data points -->
+                                    <div class="data-point class-1" style="top: 30%; left: 30%;"></div>
+                                    <div class="data-point class-1" style="top: 25%; left: 40%;"></div>
+                                    <div class="data-point class-1" style="top: 35%; left: 25%;"></div>
+                                    <div class="data-point class-1" style="top: 40%; left: 35%;"></div>
+                                    <div class="data-point class-1" style="top: 20%; left: 30%;"></div>
+                                    
+                                    <div class="data-point class-2" style="top: 70%; left: 60%;"></div>
+                                    <div class="data-point class-2" style="top: 75%; left: 70%;"></div>
+                                    <div class="data-point class-2" style="top: 65%; left: 65%;"></div>
+                                    <div class="data-point class-2" style="top: 80%; left: 75%;"></div>
+                                    <div class="data-point class-2" style="top: 60%; left: 80%;"></div>
+                                    
+                                    <!-- Degree 2 decision boundary -->
+                                    <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                        <path d="M 10% 50% Q 50% 30% 90% 50% T 170% 50%" fill="none" stroke="#2c3e50" stroke-width="2" />
+                                    </svg>
+                                </div>
+                                <h5>Degree = 2</h5>
+                                <p>Quadratic decision boundary</p>
+                            </div>
+                            
+                            <div class="kernel-example">
+                                <div class="decision-boundary">
+                                    <!-- Grid lines -->
+                                    <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                        <line x1="20%" y1="0" x2="20%" y2="100%" class="grid-line" />
+                                        <line x1="40%" y1="0" x2="40%" y2="100%" class="grid-line" />
+                                        <line x1="60%" y1="0" x2="60%" y2="100%" class="grid-line" />
+                                        <line x1="80%" y1="0" x2="80%" y2="100%" class="grid-line" />
+                                        <line x1="0" y1="20%" x2="100%" y2="20%" class="grid-line" />
+                                        <line x1="0" y1="40%" x2="100%" y2="40%" class="grid-line" />
+                                        <line x1="0" y1="60%" x2="100%" y2="60%" class="grid-line" />
+                                        <line x1="0" y1="80%" x2="100%" y2="80%" class="grid-line" />
+                                        
+                                        <!-- Axes -->
+                                        <line x1="0" y1="50%" x2="100%" y2="50%" class="axis" />
+                                        <line x1="50%" y1="0" x2="50%" y2="100%" class="axis" />
+                                        
+                                        <!-- Axis labels -->
+                                        <text x="95%" y="48%" class="axis-label">x₁</text>
+                                        <text x="52%" y="5%" class="axis-label">x₂</text>
+                                    </svg>
+                                    
+                                    <!-- Data points -->
+                                    <div class="data-point class-1" style="top: 30%; left: 30%;"></div>
+                                    <div class="data-point class-1" style="top: 25%; left: 40%;"></div>
+                                    <div class="data-point class-1" style="top: 35%; left: 25%;"></div>
+                                    <div class="data-point class-1" style="top: 40%; left: 35%;"></div>
+                                    <div class="data-point class-1" style="top: 20%; left: 30%;"></div>
+                                    
+                                    <div class="data-point class-2" style="top: 70%; left: 60%;"></div>
+                                    <div class="data-point class-2" style="top: 75%; left: 70%;"></div>
+                                    <div class="data-point class-2" style="top: 65%; left: 65%;"></div>
+                                    <div class="data-point class-2" style="top: 80%; left: 75%;"></div>
+                                    <div class="data-point class-2" style="top: 60%; left: 80%;"></div>
+                                    
+                                    <!-- Degree 3 decision boundary -->
+                                    <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                        <path d="M 10% 50% Q 30% 20% 50% 50% T 90% 50% Q 110% 80% 130% 50% T 170% 50%" fill="none" stroke="#2c3e50" stroke-width="2" />
+                                    </svg>
+                                </div>
+                                <h5>Degree = 3</h5>
+                                <p>Cubic decision boundary</p>
+                            </div>
+                        </div>
+                        <p class="text-center mt-2">Higher degree values create more complex decision boundaries that can capture more intricate patterns in the data.</p>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="rbf" role="tabpanel">
+                    <h5>Radial Basis Function (RBF) Kernel</h5>
+                    <div class="math-block">
+                        K(xᵢ, xⱼ) = exp(-γ||xᵢ - xⱼ||²)
+                    </div>
+                    <p>The RBF kernel is a popular choice for non-linear data. It can handle the case when the relation between class labels and attributes is non-linear. The gamma parameter defines how much influence a single training example has.</p>
+                    
+                    <!-- RBF Kernel Visualization -->
+                    <div class="visualization-container">
+                        <h4 class="visualization-title">RBF Kernel with Different Gamma Values</h4>
+                        <div class="kernel-visualization">
+                            <div class="kernel-example">
+                                <div class="decision-boundary">
+                                    <!-- Grid lines -->
+                                    <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                        <line x1="20%" y1="0" x2="20%" y2="100%" class="grid-line" />
+                                        <line x1="40%" y1="0" x2="40%" y2="100%" class="grid-line" />
+                                        <line x1="60%" y1="0" x2="60%" y2="100%" class="grid-line" />
+                                        <line x1="80%" y1="0" x2="80%" y2="100%" class="grid-line" />
+                                        <line x1="0" y1="20%" x2="100%" y2="20%" class="grid-line" />
+                                        <line x1="0" y1="40%" x2="100%" y2="40%" class="grid-line" />
+                                        <line x1="0" y1="60%" x2="100%" y2="60%" class="grid-line" />
+                                        <line x1="0" y1="80%" x2="100%" y2="80%" class="grid-line" />
+                                        
+                                        <!-- Axes -->
+                                        <line x1="0" y1="50%" x2="100%" y2="50%" class="axis" />
+                                        <line x1="50%" y1="0" x2="50%" y2="100%" class="axis" />
+                                        
+                                        <!-- Axis labels -->
+                                        <text x="95%" y="48%" class="axis-label">x₁</text>
+                                        <text x="52%" y="5%" class="axis-label">x₂</text>
+                                    </svg>
+                                    
+                                    <!-- Data points -->
+                                    <div class="data-point class-1" style="top: 30%; left: 30%;"></div>
+                                    <div class="data-point class-1" style="top: 25%; left: 40%;"></div>
+                                    <div class="data-point class-1" style="top: 35%; left: 25%;"></div>
+                                    <div class="data-point class-1" style="top: 40%; left: 35%;"></div>
+                                    <div class="data-point class-1" style="top: 20%; left: 30%;"></div>
+                                    
+                                    <div class="data-point class-2" style="top: 70%; left: 60%;"></div>
+                                    <div class="data-point class-2" style="top: 75%; left: 70%;"></div>
+                                    <div class="data-point class-2" style="top: 65%; left: 65%;"></div>
+                                    <div class="data-point class-2" style="top: 80%; left: 75%;"></div>
+                                    <div class="data-point class-2" style="top: 60%; left: 80%;"></div>
+                                    
+                                    <!-- Small gamma decision boundary -->
+                                    <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                        <ellipse cx="50%" cy="50%" rx="40%" ry="20%" fill="none" stroke="#2c3e50" stroke-width="2" transform="rotate(-30 125 125)" />
+                                    </svg>
+                                </div>
+                                <h5>Small Gamma</h5>
+                                <p>Smooth decision boundary</p>
+                            </div>
+                            
+                            <div class="kernel-example">
+                                <div class="decision-boundary">
+                                    <!-- Grid lines -->
+                                    <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                        <line x1="20%" y1="0" x2="20%" y2="100%" class="grid-line" />
+                                        <line x1="40%" y1="0" x2="40%" y2="100%" class="grid-line" />
+                                        <line x1="60%" y1="0" x2="60%" y2="100%" class="grid-line" />
+                                        <line x1="80%" y1="0" x2="80%" y2="100%" class="grid-line" />
+                                        <line x1="0" y1="20%" x2="100%" y2="20%" class="grid-line" />
+                                        <line x1="0" y1="40%" x2="100%" y2="40%" class="grid-line" />
+                                        <line x1="0" y1="60%" x2="100%" y2="60%" class="grid-line" />
+                                        <line x1="0" y1="80%" x2="100%" y2="80%" class="grid-line" />
+                                        
+                                        <!-- Axes -->
+                                        <line x1="0" y1="50%" x2="100%" y2="50%" class="axis" />
+                                        <line x1="50%" y1="0" x2="50%" y2="100%" class="axis" />
+                                        
+                                        <!-- Axis labels -->
+                                        <text x="95%" y="48%" class="axis-label">x₁</text>
+                                        <text x="52%" y="5%" class="axis-label">x₂</text>
+                                    </svg>
+                                    
+                                    <!-- Data points -->
+                                    <div class="data-point class-1" style="top: 30%; left: 30%;"></div>
+                                    <div class="data-point class-1" style="top: 25%; left: 40%;"></div>
+                                    <div class="data-point class-1" style="top: 35%; left: 25%;"></div>
+                                    <div class="data-point class-1" style="top: 40%; left: 35%;"></div>
+                                    <div class="data-point class-1" style="top: 20%; left: 30%;"></div>
+                                    
+                                    <div class="data-point class-2" style="top: 70%; left: 60%;"></div>
+                                    <div class="data-point class-2" style="top: 75%; left: 70%;"></div>
+                                    <div class="data-point class-2" style="top: 65%; left: 65%;"></div>
+                                    <div class="data-point class-2" style="top: 80%; left: 75%;"></div>
+                                    <div class="data-point class-2" style="top: 60%; left: 80%;"></div>
+                                    
+                                    <!-- Large gamma decision boundary -->
+                                    <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                        <path d="M 20% 30% Q 30% 25% 40% 30% T 60% 30% Q 70% 35% 80% 30% T 100% 30% Q 110% 25% 120% 30% T 140% 30% Q 150% 35% 160% 30% T 180% 30%" fill="none" stroke="#2c3e50" stroke-width="2" />
+                                        <path d="M 20% 70% Q 30% 75% 40% 70% T 60% 70% Q 70% 65% 80% 70% T 100% 70% Q 110% 75% 120% 70% T 140% 70% Q 150% 65% 160% 70% T 180% 70%" fill="none" stroke="#2c3e50" stroke-width="2" />
+                                    </svg>
+                                </div>
+                                <h5>Large Gamma</h5>
+                                <p>Complex decision boundary</p>
+                            </div>
+                        </div>
+                        <p class="text-center mt-2">Small gamma creates a smoother decision boundary, while large gamma creates a more complex boundary that fits the training data more closely.</p>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="sigmoid" role="tabpanel">
+                    <h5>Sigmoid Kernel</h5>
+                    <div class="math-block">
+                        K(xᵢ, xⱼ) = tanh(γxᵢ·xⱼ + r)
+                    </div>
+                    <p>The sigmoid kernel is equivalent to a two-layer, perceptron neural network. It's not as popular as the RBF kernel but can be useful in certain applications.</p>
+                    
+                    <!-- Sigmoid Kernel Visualization -->
+                    <div class="visualization-container">
+                        <h4 class="visualization-title">Sigmoid Kernel Decision Boundary</h4>
+                        <div class="decision-boundary">
+                            <!-- Grid lines -->
+                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                <line x1="20%" y1="0" x2="20%" y2="100%" class="grid-line" />
+                                <line x1="40%" y1="0" x2="40%" y2="100%" class="grid-line" />
+                                <line x1="60%" y1="0" x2="60%" y2="100%" class="grid-line" />
+                                <line x1="80%" y1="0" x2="80%" y2="100%" class="grid-line" />
+                                <line x1="0" y1="20%" x2="100%" y2="20%" class="grid-line" />
+                                <line x1="0" y1="40%" x2="100%" y2="40%" class="grid-line" />
+                                <line x1="0" y1="60%" x2="100%" y2="60%" class="grid-line" />
+                                <line x1="0" y1="80%" x2="100%" y2="80%" class="grid-line" />
+                                
+                                <!-- Axes -->
+                                <line x1="0" y1="50%" x2="100%" y2="50%" class="axis" />
+                                <line x1="50%" y1="0" x2="50%" y2="100%" class="axis" />
+                                
+                                <!-- Axis labels -->
+                                <text x="95%" y="48%" class="axis-label">x₁</text>
+                                <text x="52%" y="5%" class="axis-label">x₂</text>
+                            </svg>
+                            
+                            <!-- Data points -->
+                            <div class="data-point class-1" style="top: 30%; left: 30%;"></div>
+                            <div class="data-point class-1" style="top: 25%; left: 40%;"></div>
+                            <div class="data-point class-1" style="top: 35%; left: 25%;"></div>
+                            <div class="data-point class-1" style="top: 40%; left: 35%;"></div>
+                            <div class="data-point class-1" style="top: 20%; left: 30%;"></div>
+                            
+                            <div class="data-point class-2" style="top: 70%; left: 60%;"></div>
+                            <div class="data-point class-2" style="top: 75%; left: 70%;"></div>
+                            <div class="data-point class-2" style="top: 65%; left: 65%;"></div>
+                            <div class="data-point class-2" style="top: 80%; left: 75%;"></div>
+                            <div class="data-point class-2" style="top: 60%; left: 80%;"></div>
+                            
+                            <!-- Sigmoid decision boundary -->
+                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                <path d="M 10% 50% Q 50% 20% 90% 50% T 170% 50%" fill="none" stroke="#2c3e50" stroke-width="2" />
+                                <path d="M 10% 50% Q 50% 80% 90% 50% T 170% 50%" fill="none" stroke="#2c3e50" stroke-width="2" />
+                            </svg>
+                        </div>
+                        <p class="text-center mt-2">The sigmoid kernel creates an S-shaped decision boundary, similar to a neural network activation function.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Parameters Section -->
+    <section id="parameters" class="section">
+        <div class="container">
+            <h2 class="section-title">SVM Parameters Explained</h2>
+            <p>Understanding SVM parameters is crucial for building effective models. Let's explore the key parameters, how they work, when to use them, and why they matter.</p>
+            
+            <!-- Regularization Parameter (C) -->
+            <div class="parameter-card card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2 text-center">
+                            <i class="fas fa-sliders-h parameter-icon"></i>
+                        </div>
+                        <div class="col-md-10">
+                            <h4>Regularization Parameter (C)</h4>
+                            <p>The regularization parameter C controls the trade-off between achieving a large margin and minimizing classification errors. It determines the penalty for misclassifying training examples.</p>
+                            
+                            <h5>How it Works:</h5>
+                            <p>C is a positive constant that appears in the SVM optimization problem:</p>
+                            <div class="math-block">
+                                Minimize: ½||w||² + CΣξᵢ<br>
+                                Subject to: yᵢ(w·xᵢ + b) ≥ 1 - ξᵢ, ξᵢ ≥ 0
+                            </div>
+                            <p>Where ξᵢ are slack variables that allow misclassification of difficult data points.</p>
+                            
+                            <!-- C Parameter Visualization -->
+                            <div class="visualization-container">
+                                <h4 class="visualization-title">Effect of C Parameter on Decision Boundary</h4>
+                                <div class="parameter-comparison">
+                                    <div class="parameter-example">
+                                        <div class="decision-boundary">
+                                            <!-- Grid lines -->
+                                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                                <line x1="20%" y1="0" x2="20%" y2="100%" class="grid-line" />
+                                                <line x1="40%" y1="0" x2="40%" y2="100%" class="grid-line" />
+                                                <line x1="60%" y1="0" x2="60%" y2="100%" class="grid-line" />
+                                                <line x1="80%" y1="0" x2="80%" y2="100%" class="grid-line" />
+                                                <line x1="0" y1="20%" x2="100%" y2="20%" class="grid-line" />
+                                                <line x1="0" y1="40%" x2="100%" y2="40%" class="grid-line" />
+                                                <line x1="0" y1="60%" x2="100%" y2="60%" class="grid-line" />
+                                                <line x1="0" y1="80%" x2="100%" y2="80%" class="grid-line" />
+                                                
+                                                <!-- Axes -->
+                                                <line x1="0" y1="50%" x2="100%" y2="50%" class="axis" />
+                                                <line x1="50%" y1="0" x2="50%" y2="100%" class="axis" />
+                                                
+                                                <!-- Axis labels -->
+                                                <text x="95%" y="48%" class="axis-label">x₁</text>
+                                                <text x="52%" y="5%" class="axis-label">x₂</text>
+                                            </svg>
+                                            
+                                            <!-- Data points -->
+                                            <div class="data-point class-1" style="top: 30%; left: 30%;"></div>
+                                            <div class="data-point class-1" style="top: 25%; left: 40%;"></div>
+                                            <div class="data-point class-1" style="top: 35%; left: 25%;"></div>
+                                            <div class="data-point class-1" style="top: 40%; left: 35%;"></div>
+                                            <div class="data-point class-1" style="top: 20%; left: 30%;"></div>
+                                            
+                                            <div class="data-point class-2" style="top: 70%; left: 60%;"></div>
+                                            <div class="data-point class-2" style="top: 75%; left: 70%;"></div>
+                                            <div class="data-point class-2" style="top: 65%; left: 65%;"></div>
+                                            <div class="data-point class-2" style="top: 80%; left: 75%;"></div>
+                                            <div class="data-point class-2" style="top: 60%; left: 80%;"></div>
+                                            
+                                            <!-- Outlier -->
+                                            <div class="data-point class-2" style="top: 35%; left: 60%;"></div>
+                                            
+                                            <!-- Small C decision boundary -->
+                                            <div class="decision-line" style="top: 50%; left: 10%; width: 80%; height: 2px; transform: rotate(-30deg);"></div>
+                                            
+                                            <!-- Wide margin lines -->
+                                            <div class="margin-line" style="top: 40%; left: 10%; width: 80%; height: 1px; transform: rotate(-30deg);"></div>
+                                            <div class="margin-line" style="top: 60%; left: 10%; width: 80%; height: 1px; transform: rotate(-30deg);"></div>
+                                        </div>
+                                        <h5>Small C (e.g., 0.1)</h5>
+                                        <p>Wide margin, allows misclassification of outliers</p>
+                                    </div>
+                                    
+                                    <div class="parameter-example">
+                                        <div class="decision-boundary">
+                                            <!-- Grid lines -->
+                                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                                <line x1="20%" y1="0" x2="20%" y2="100%" class="grid-line" />
+                                                <line x1="40%" y1="0" x2="40%" y2="100%" class="grid-line" />
+                                                <line x1="60%" y1="0" x2="60%" y2="100%" class="grid-line" />
+                                                <line x1="80%" y1="0" x2="80%" y2="100%" class="grid-line" />
+                                                <line x1="0" y1="20%" x2="100%" y2="20%" class="grid-line" />
+                                                <line x1="0" y1="40%" x2="100%" y2="40%" class="grid-line" />
+                                                <line x1="0" y1="60%" x2="100%" y2="60%" class="grid-line" />
+                                                <line x1="0" y1="80%" x2="100%" y2="80%" class="grid-line" />
+                                                
+                                                <!-- Axes -->
+                                                <line x1="0" y1="50%" x2="100%" y2="50%" class="axis" />
+                                                <line x1="50%" y1="0" x2="50%" y2="100%" class="axis" />
+                                                
+                                                <!-- Axis labels -->
+                                                <text x="95%" y="48%" class="axis-label">x₁</text>
+                                                <text x="52%" y="5%" class="axis-label">x₂</text>
+                                            </svg>
+                                            
+                                            <!-- Data points -->
+                                            <div class="data-point class-1" style="top: 30%; left: 30%;"></div>
+                                            <div class="data-point class-1" style="top: 25%; left: 40%;"></div>
+                                            <div class="data-point class-1" style="top: 35%; left: 25%;"></div>
+                                            <div class="data-point class-1" style="top: 40%; left: 35%;"></div>
+                                            <div class="data-point class-1" style="top: 20%; left: 30%;"></div>
+                                            
+                                            <div class="data-point class-2" style="top: 70%; left: 60%;"></div>
+                                            <div class="data-point class-2" style="top: 75%; left: 70%;"></div>
+                                            <div class="data-point class-2" style="top: 65%; left: 65%;"></div>
+                                            <div class="data-point class-2" style="top: 80%; left: 75%;"></div>
+                                            <div class="data-point class-2" style="top: 60%; left: 80%;"></div>
+                                            
+                                            <!-- Outlier -->
+                                            <div class="data-point class-2" style="top: 35%; left: 60%;"></div>
+                                            
+                                            <!-- Large C decision boundary -->
+                                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                                <path d="M 10% 70% Q 50% 30% 90% 70% T 170% 70%" fill="none" stroke="#2c3e50" stroke-width="2" />
+                                            </svg>
+                                            
+                                            <!-- Narrow margin lines -->
+                                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                                <path d="M 10% 65% Q 50% 25% 90% 65% T 170% 65%" fill="none" stroke="#3498db" stroke-width="1" stroke-dasharray="3,3" />
+                                                <path d="M 10% 75% Q 50% 35% 90% 75% T 170% 75%" fill="none" stroke="#e74c3c" stroke-width="1" stroke-dasharray="3,3" />
+                                            </svg>
+                                        </div>
+                                        <h5>Large C (e.g., 100)</h5>
+                                        <p>Narrow margin, penalizes misclassification heavily</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h5>When to Use Different Values:</h5>
+                            <div class="parameter-effect">
+                                <p><span class="parameter-value">Small C</span>: Creates a soft margin with a wider margin but allows more misclassifications. Use when:</p>
+                                <ul>
+                                    <li>Data contains noise or outliers</li>
+                                    <li>You want to prioritize generalization over training accuracy</li>
+                                    <li>Training data is not perfectly representative of the test data</li>
+                                </ul>
+                                
+                                <p><span class="parameter-value">Large C</span>: Creates a hard margin with a narrower margin but penalizes misclassifications heavily. Use when:</p>
+                                <ul>
+                                    <li>Data is relatively clean and noise-free</li>
+                                    <li>You want to prioritize training accuracy</li>
+                                    <li>Training data is representative of the test data</li>
+                                </ul>
+                            </div>
+                            
+                            <h5>Why it Matters:</h5>
+                            <p>The C parameter is crucial for preventing overfitting or underfitting. A properly tuned C helps the model generalize well to unseen data by finding the right balance between model complexity and training error.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Gamma Parameter -->
+            <div class="parameter-card card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2 text-center">
+                            <i class="fas fa-wave-square parameter-icon"></i>
+                        </div>
+                        <div class="col-md-10">
+                            <h4>Gamma Parameter (γ)</h4>
+                            <p>The gamma parameter defines how much influence a single training example has. It's only used for non-linear kernels (RBF, polynomial, and sigmoid).</p>
+                            
+                            <h5>How it Works:</h5>
+                            <p>Gamma appears in the kernel function and controls the "reach" of each training example:</p>
+                            <div class="math-block">
+                                For RBF: K(xᵢ, xⱼ) = exp(-γ||xᵢ - xⱼ||²)
+                            </div>
+                            <p>A small gamma means a larger similarity radius, so points far apart are considered similar. A large gamma means a smaller similarity radius, so only points close together are considered similar.</p>
+                            
+                            <!-- Gamma Parameter Visualization -->
+                            <div class="visualization-container">
+                                <h4 class="visualization-title">Effect of Gamma Parameter on RBF Kernel</h4>
+                                <div class="parameter-comparison">
+                                    <div class="parameter-example">
+                                        <div class="decision-boundary">
+                                            <!-- Grid lines -->
+                                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                                <line x1="20%" y1="0" x2="20%" y2="100%" class="grid-line" />
+                                                <line x1="40%" y1="0" x2="40%" y2="100%" class="grid-line" />
+                                                <line x1="60%" y1="0" x2="60%" y2="100%" class="grid-line" />
+                                                <line x1="80%" y1="0" x2="80%" y2="100%" class="grid-line" />
+                                                <line x1="0" y1="20%" x2="100%" y2="20%" class="grid-line" />
+                                                <line x1="0" y1="40%" x2="100%" y2="40%" class="grid-line" />
+                                                <line x1="0" y1="60%" x2="100%" y2="60%" class="grid-line" />
+                                                <line x1="0" y1="80%" x2="100%" y2="80%" class="grid-line" />
+                                                
+                                                <!-- Axes -->
+                                                <line x1="0" y1="50%" x2="100%" y2="50%" class="axis" />
+                                                <line x1="50%" y1="0" x2="50%" y2="100%" class="axis" />
+                                                
+                                                <!-- Axis labels -->
+                                                <text x="95%" y="48%" class="axis-label">x₁</text>
+                                                <text x="52%" y="5%" class="axis-label">x₂</text>
+                                            </svg>
+                                            
+                                            <!-- Data points -->
+                                            <div class="data-point class-1" style="top: 30%; left: 30%;"></div>
+                                            <div class="data-point class-1" style="top: 25%; left: 40%;"></div>
+                                            <div class="data-point class-1" style="top: 35%; left: 25%;"></div>
+                                            <div class="data-point class-1" style="top: 40%; left: 35%;"></div>
+                                            <div class="data-point class-1" style="top: 20%; left: 30%;"></div>
+                                            
+                                            <div class="data-point class-2" style="top: 70%; left: 60%;"></div>
+                                            <div class="data-point class-2" style="top: 75%; left: 70%;"></div>
+                                            <div class="data-point class-2" style="top: 65%; left: 65%;"></div>
+                                            <div class="data-point class-2" style="top: 80%; left: 75%;"></div>
+                                            <div class="data-point class-2" style="top: 60%; left: 80%;"></div>
+                                            
+                                            <!-- Small gamma influence radius -->
+                                            <div style="position: absolute; top: 25%; left: 25%; width: 50px; height: 50px; border-radius: 50%; border: 2px dashed #3498db; opacity: 0.5;"></div>
+                                            <div style="position: absolute; top: 65%; left: 55%; width: 50px; height: 50px; border-radius: 50%; border: 2px dashed #e74c3c; opacity: 0.5;"></div>
+                                            
+                                            <!-- Small gamma decision boundary -->
+                                            <div class="decision-line" style="top: 50%; left: 10%; width: 80%; height: 2px; transform: rotate(-30deg);"></div>
+                                        </div>
+                                        <h5>Small Gamma (e.g., 0.1)</h5>
+                                        <p>Large influence radius, smoother decision boundary</p>
+                                    </div>
+                                    
+                                    <div class="parameter-example">
+                                        <div class="decision-boundary">
+                                            <!-- Grid lines -->
+                                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                                <line x1="20%" y1="0" x2="20%" y2="100%" class="grid-line" />
+                                                <line x1="40%" y1="0" x2="40%" y2="100%" class="grid-line" />
+                                                <line x1="60%" y1="0" x2="60%" y2="100%" class="grid-line" />
+                                                <line x1="80%" y1="0" x2="80%" y2="100%" class="grid-line" />
+                                                <line x1="0" y1="20%" x2="100%" y2="20%" class="grid-line" />
+                                                <line x1="0" y1="40%" x2="100%" y2="40%" class="grid-line" />
+                                                <line x1="0" y1="60%" x2="100%" y2="60%" class="grid-line" />
+                                                <line x1="0" y1="80%" x2="100%" y2="80%" class="grid-line" />
+                                                
+                                                <!-- Axes -->
+                                                <line x1="0" y1="50%" x2="100%" y2="50%" class="axis" />
+                                                <line x1="50%" y1="0" x2="50%" y2="100%" class="axis" />
+                                                
+                                                <!-- Axis labels -->
+                                                <text x="95%" y="48%" class="axis-label">x₁</text>
+                                                <text x="52%" y="5%" class="axis-label">x₂</text>
+                                            </svg>
+                                            
+                                            <!-- Data points -->
+                                            <div class="data-point class-1" style="top: 30%; left: 30%;"></div>
+                                            <div class="data-point class-1" style="top: 25%; left: 40%;"></div>
+                                            <div class="data-point class-1" style="top: 35%; left: 25%;"></div>
+                                            <div class="data-point class-1" style="top: 40%; left: 35%;"></div>
+                                            <div class="data-point class-1" style="top: 20%; left: 30%;"></div>
+                                            
+                                            <div class="data-point class-2" style="top: 70%; left: 60%;"></div>
+                                            <div class="data-point class-2" style="top: 75%; left: 70%;"></div>
+                                            <div class="data-point class-2" style="top: 65%; left: 65%;"></div>
+                                            <div class="data-point class-2" style="top: 80%; left: 75%;"></div>
+                                            <div class="data-point class-2" style="top: 60%; left: 80%;"></div>
+                                            
+                                            <!-- Large gamma influence radius -->
+                                            <div style="position: absolute; top: 28%; left: 28%; width: 20px; height: 20px; border-radius: 50%; border: 2px dashed #3498db; opacity: 0.5;"></div>
+                                            <div style="position: absolute; top: 23%; left: 38%; width: 20px; height: 20px; border-radius: 50%; border: 2px dashed #3498db; opacity: 0.5;"></div>
+                                            <div style="position: absolute; top: 33%; left: 23%; width: 20px; height: 20px; border-radius: 50%; border: 2px dashed #3498db; opacity: 0.5;"></div>
+                                            <div style="position: absolute; top: 38%; left: 33%; width: 20px; height: 20px; border-radius: 50%; border: 2px dashed #3498db; opacity: 0.5;"></div>
+                                            <div style="position: absolute; top: 18%; left: 28%; width: 20px; height: 20px; border-radius: 50%; border: 2px dashed #3498db; opacity: 0.5;"></div>
+                                            
+                                            <div style="position: absolute; top: 68%; left: 58%; width: 20px; height: 20px; border-radius: 50%; border: 2px dashed #e74c3c; opacity: 0.5;"></div>
+                                            <div style="position: absolute; top: 73%; left: 68%; width: 20px; height: 20px; border-radius: 50%; border: 2px dashed #e74c3c; opacity: 0.5;"></div>
+                                            <div style="position: absolute; top: 63%; left: 63%; width: 20px; height: 20px; border-radius: 50%; border: 2px dashed #e74c3c; opacity: 0.5;"></div>
+                                            <div style="position: absolute; top: 78%; left: 73%; width: 20px; height: 20px; border-radius: 50%; border: 2px dashed #e74c3c; opacity: 0.5;"></div>
+                                            <div style="position: absolute; top: 58%; left: 78%; width: 20px; height: 20px; border-radius: 50%; border: 2px dashed #e74c3c; opacity: 0.5;"></div>
+                                            
+                                            <!-- Large gamma decision boundary -->
+                                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                                <path d="M 20% 30% Q 30% 25% 40% 30% T 60% 30% Q 70% 35% 80% 30% T 100% 30% Q 110% 25% 120% 30% T 140% 30% Q 150% 35% 160% 30% T 180% 30%" fill="none" stroke="#2c3e50" stroke-width="2" />
+                                                <path d="M 20% 70% Q 30% 75% 40% 70% T 60% 70% Q 70% 65% 80% 70% T 100% 70% Q 110% 75% 120% 70% T 140% 70% Q 150% 65% 160% 70% T 180% 70%" fill="none" stroke="#2c3e50" stroke-width="2" />
+                                            </svg>
+                                        </div>
+                                        <h5>Large Gamma (e.g., 10)</h5>
+                                        <p>Small influence radius, complex decision boundary</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h5>When to Use Different Values:</h5>
+                            <div class="parameter-effect">
+                                <p><span class="parameter-value">Small Gamma</span>: Creates a smoother decision boundary with larger influence radius. Use when:</p>
+                                <ul>
+                                    <li>You want a more generalized model</li>
+                                    <li>The decision boundary should be less complex</li>
+                                    <li>Training data is limited or contains noise</li>
+                                </ul>
+                                
+                                <p><span class="parameter-value">Large Gamma</span>: Creates a more complex decision boundary with smaller influence radius. Use when:</p>
+                                <ul>
+                                    <li>The relationship between features is complex</li>
+                                    <li>You have sufficient training data</li>
+                                    <li>The model needs to capture fine-grained patterns</li>
+                                </ul>
+                            </div>
+                            
+                            <h5>Why it Matters:</h5>
+                            <p>Gamma controls the flexibility of the decision boundary. A properly tuned gamma helps the model capture the right level of complexity in the data, avoiding both underfitting (too small gamma) and overfitting (too large gamma).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Kernel Parameters -->
+            <div class="parameter-card card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2 text-center">
+                            <i class="fas fa-project-diagram parameter-icon"></i>
+                        </div>
+                        <div class="col-md-10">
+                            <h4>Kernel Parameters</h4>
+                            <p>Different kernel functions have specific parameters that control their behavior. Let's explore the parameters for each kernel type.</p>
+                            
+                            <h5>Linear Kernel</h5>
+                            <p>The linear kernel has no additional parameters beyond C. It's the simplest kernel and is used when the data is linearly separable.</p>
+                            <div class="math-block">
+                                K(xᵢ, xⱼ) = xᵢ·xⱼ
+                            </div>
+                            
+                            <h5>Polynomial Kernel</h5>
+                            <p>The polynomial kernel has three parameters: degree (d), gamma (γ), and coef0 (r).</p>
+                            <div class="math-block">
+                                K(xᵢ, xⱼ) = (γxᵢ·xⱼ + r)ᵈ
+                            </div>
+                            
+                            <!-- Polynomial Kernel Parameters Visualization -->
+                            <div class="visualization-container">
+                                <h4 class="visualization-title">Effect of Degree Parameter in Polynomial Kernel</h4>
+                                <div class="parameter-comparison">
+                                    <div class="parameter-example">
+                                        <div class="decision-boundary">
+                                            <!-- Grid lines -->
+                                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                                <line x1="20%" y1="0" x2="20%" y2="100%" class="grid-line" />
+                                                <line x1="40%" y1="0" x2="40%" y2="100%" class="grid-line" />
+                                                <line x1="60%" y1="0" x2="60%" y2="100%" class="grid-line" />
+                                                <line x1="80%" y1="0" x2="80%" y2="100%" class="grid-line" />
+                                                <line x1="0" y1="20%" x2="100%" y2="20%" class="grid-line" />
+                                                <line x1="0" y1="40%" x2="100%" y2="40%" class="grid-line" />
+                                                <line x1="0" y1="60%" x2="100%" y2="60%" class="grid-line" />
+                                                <line x1="0" y1="80%" x2="100%" y2="80%" class="grid-line" />
+                                                
+                                                <!-- Axes -->
+                                                <line x1="0" y1="50%" x2="100%" y2="50%" class="axis" />
+                                                <line x1="50%" y1="0" x2="50%" y2="100%" class="axis" />
+                                                
+                                                <!-- Axis labels -->
+                                                <text x="95%" y="48%" class="axis-label">x₁</text>
+                                                <text x="52%" y="5%" class="axis-label">x₂</text>
+                                            </svg>
+                                            
+                                            <!-- Data points -->
+                                            <div class="data-point class-1" style="top: 30%; left: 30%;"></div>
+                                            <div class="data-point class-1" style="top: 25%; left: 40%;"></div>
+                                            <div class="data-point class-1" style="top: 35%; left: 25%;"></div>
+                                            <div class="data-point class-1" style="top: 40%; left: 35%;"></div>
+                                            <div class="data-point class-1" style="top: 20%; left: 30%;"></div>
+                                            
+                                            <div class="data-point class-2" style="top: 70%; left: 60%;"></div>
+                                            <div class="data-point class-2" style="top: 75%; left: 70%;"></div>
+                                            <div class="data-point class-2" style="top: 65%; left: 65%;"></div>
+                                            <div class="data-point class-2" style="top: 80%; left: 75%;"></div>
+                                            <div class="data-point class-2" style="top: 60%; left: 80%;"></div>
+                                            
+                                            <!-- Degree 2 decision boundary -->
+                                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                                <path d="M 10% 50% Q 50% 30% 90% 50% T 170% 50%" fill="none" stroke="#2c3e50" stroke-width="2" />
+                                            </svg>
+                                        </div>
+                                        <h5>Degree = 2</h5>
+                                        <p>Quadratic decision boundary</p>
+                                    </div>
+                                    
+                                    <div class="parameter-example">
+                                        <div class="decision-boundary">
+                                            <!-- Grid lines -->
+                                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                                <line x1="20%" y1="0" x2="20%" y2="100%" class="grid-line" />
+                                                <line x1="40%" y1="0" x2="40%" y2="100%" class="grid-line" />
+                                                <line x1="60%" y1="0" x2="60%" y2="100%" class="grid-line" />
+                                                <line x1="80%" y1="0" x2="80%" y2="100%" class="grid-line" />
+                                                <line x1="0" y1="20%" x2="100%" y2="20%" class="grid-line" />
+                                                <line x1="0" y1="40%" x2="100%" y2="40%" class="grid-line" />
+                                                <line x1="0" y1="60%" x2="100%" y2="60%" class="grid-line" />
+                                                <line x1="0" y1="80%" x2="100%" y2="80%" class="grid-line" />
+                                                
+                                                <!-- Axes -->
+                                                <line x1="0" y1="50%" x2="100%" y2="50%" class="axis" />
+                                                <line x1="50%" y1="0" x2="50%" y2="100%" class="axis" />
+                                                
+                                                <!-- Axis labels -->
+                                                <text x="95%" y="48%" class="axis-label">x₁</text>
+                                                <text x="52%" y="5%" class="axis-label">x₂</text>
+                                            </svg>
+                                            
+                                            <!-- Data points -->
+                                            <div class="data-point class-1" style="top: 30%; left: 30%;"></div>
+                                            <div class="data-point class-1" style="top: 25%; left: 40%;"></div>
+                                            <div class="data-point class-1" style="top: 35%; left: 25%;"></div>
+                                            <div class="data-point class-1" style="top: 40%; left: 35%;"></div>
+                                            <div class="data-point class-1" style="top: 20%; left: 30%;"></div>
+                                            
+                                            <div class="data-point class-2" style="top: 70%; left: 60%;"></div>
+                                            <div class="data-point class-2" style="top: 75%; left: 70%;"></div>
+                                            <div class="data-point class-2" style="top: 65%; left: 65%;"></div>
+                                            <div class="data-point class-2" style="top: 80%; left: 75%;"></div>
+                                            <div class="data-point class-2" style="top: 60%; left: 80%;"></div>
+                                            
+                                            <!-- Degree 3 decision boundary -->
+                                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                                <path d="M 10% 50% Q 30% 20% 50% 50% T 90% 50% Q 110% 80% 130% 50% T 170% 50%" fill="none" stroke="#2c3e50" stroke-width="2" />
+                                            </svg>
+                                        </div>
+                                        <h5>Degree = 3</h5>
+                                        <p>Cubic decision boundary</p>
+                                    </div>
+                                    
+                                    <div class="parameter-example">
+                                        <div class="decision-boundary">
+                                            <!-- Grid lines -->
+                                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                                <line x1="20%" y1="0" x2="20%" y2="100%" class="grid-line" />
+                                                <line x1="40%" y1="0" x2="40%" y2="100%" class="grid-line" />
+                                                <line x1="60%" y1="0" x2="60%" y2="100%" class="grid-line" />
+                                                <line x1="80%" y1="0" x2="80%" y2="100%" class="grid-line" />
+                                                <line x1="0" y1="20%" x2="100%" y2="20%" class="grid-line" />
+                                                <line x1="0" y1="40%" x2="100%" y2="40%" class="grid-line" />
+                                                <line x1="0" y1="60%" x2="100%" y2="60%" class="grid-line" />
+                                                <line x1="0" y1="80%" x2="100%" y2="80%" class="grid-line" />
+                                                
+                                                <!-- Axes -->
+                                                <line x1="0" y1="50%" x2="100%" y2="50%" class="axis" />
+                                                <line x1="50%" y1="0" x2="50%" y2="100%" class="axis" />
+                                                
+                                                <!-- Axis labels -->
+                                                <text x="95%" y="48%" class="axis-label">x₁</text>
+                                                <text x="52%" y="5%" class="axis-label">x₂</text>
+                                            </svg>
+                                            
+                                            <!-- Data points -->
+                                            <div class="data-point class-1" style="top: 30%; left: 30%;"></div>
+                                            <div class="data-point class-1" style="top: 25%; left: 40%;"></div>
+                                            <div class="data-point class-1" style="top: 35%; left: 25%;"></div>
+                                            <div class="data-point class-1" style="top: 40%; left: 35%;"></div>
+                                            <div class="data-point class-1" style="top: 20%; left: 30%;"></div>
+                                            
+                                            <div class="data-point class-2" style="top: 70%; left: 60%;"></div>
+                                            <div class="data-point class-2" style="top: 75%; left: 70%;"></div>
+                                            <div class="data-point class-2" style="top: 65%; left: 65%;"></div>
+                                            <div class="data-point class-2" style="top: 80%; left: 75%;"></div>
+                                            <div class="data-point class-2" style="top: 60%; left: 80%;"></div>
+                                            
+                                            <!-- Degree 4 decision boundary -->
+                                            <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                                                <path d="M 10% 50% Q 20% 20% 30% 50% T 50% 50% Q 60% 80% 70% 50% T 90% 50% Q 100% 20% 110% 50% T 130% 50% Q 140% 80% 150% 50% T 170% 50%" fill="none" stroke="#2c3e50" stroke-width="2" />
+                                            </svg>
+                                        </div>
+                                        <h5>Degree = 4</h5>
+                                        <p>More complex decision boundary</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="parameter-effect">
+                                <p><span class="parameter-value">Degree (d)</span>: Controls the flexibility of the decision boundary.</p>
+                                <ul>
+                                    <li>Low degree (2-3): Less complex, more interpretable</li>
+                                    <li>High degree (4+): More complex, can capture intricate patterns</li>
+                                </ul>
+                                
+                                <p><span class="parameter-value">Coef0 (r)</span>: Controls the influence of higher-order terms vs. lower-order terms.</p>
+                                <ul>
+                                    <li>Low r: More influence from lower-order terms</li>
+                                    <li>High r: More influence from higher-order terms</li>
+                                </ul>
+                            </div>
+                            
+                            <h5>RBF Kernel</h5>
+                            <p>The RBF kernel has one parameter: gamma (γ), which we've already discussed. It's the most popular kernel for non-linear data.</p>
+                            
+                            <h5>Sigmoid Kernel</h5>
+                            <p>The sigmoid kernel has two parameters: gamma (γ) and coef0 (r).</p>
+                            <div class="math-block">
+                                K(xᵢ, xⱼ) = tanh(γxᵢ·xⱼ + r)
+                            </div>
+                            <div class="parameter-effect">
+                                <p><span class="parameter-value">Gamma (γ)</span>: Controls the scaling of the input data.</p>
+                                <p><span class="parameter-value">Coef0 (r)</span>: Controls the threshold of the activation function.</p>
+                            </div>
+                            
+                            <h5>Why Kernel Parameters Matter:</h5>
+                            <p>Kernel parameters determine the shape and complexity of the decision boundary in the transformed feature space. Proper tuning of these parameters is essential for capturing the underlying patterns in the data without overfitting.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Parameter Tuning Strategies -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Parameter Tuning Strategies</h5>
+                </div>
+                <div class="card-body">
+                    <h5>Grid Search</h5>
+                    <p>Grid search exhaustively tries all parameter combinations within a specified range. It's thorough but can be computationally expensive.</p>
+                    
+                    <h5>Random Search</h5>
+                    <p>Random search samples parameter combinations randomly. It's often more efficient than grid search, especially when dealing with many parameters.</p>
+                    
+                    <h5>Bayesian Optimization</h5>
+                    <p>Bayesian optimization uses probabilistic models to guide the search for optimal parameters. It's more efficient than grid or random search for complex parameter spaces.</p>
+                    
+                    <h5>Practical Tips</h5>
+                    <ul>
+                        <li>Start with default parameters and adjust based on performance</li>
+                        <li>Use logarithmic scales for C and gamma when searching</li>
+                        <li>Consider cross-validation to evaluate parameter performance</li>
+                        <li>For RBF kernel, try C and gamma values like 0.001, 0.01, 0.1, 1, 10, 100</li>
+                        <li>For polynomial kernel, try degrees 2, 3, and 4</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Example Section -->
+    <section id="example" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">Example: Finding the Optimal Hyperplane</h2>
+            <p>Let's walk through an example of finding the optimal hyperplane for a given set of data points. This example demonstrates the mathematical process of solving for the SVM parameters.</p>
+            
+            <div class="row">
+                <div class="col-lg-6">
+                    <h4>Problem Statement</h4>
+                    <p>Given the following data points with their class labels:</p>
+                    <div class="math-block">
+                        (+1) S₁ = (5, 9)<br>
+                        (-1) S₂ = (9, 17)
+                    </div>
+                    <p>Find the optimal hyperplane that separates these points with maximum margin.</p>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Solution Steps</h5>
+                        </div>
+                        <div class="card-body">
+                            <ol>
+                                <li>Plot the data points</li>
+                                <li>Identify the support vectors</li>
+                                <li>Add bias term to transform to higher dimension</li>
+                                <li>Set up the Lagrangian with support vectors</li>
+                                <li>Solve the system of linear equations</li>
+                                <li>Derive the hyperplane equation</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="timeline mt-5">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h5>Step 1: Setting up the Equations</h5>
+                        <p>We start with the constraint equations for the support vectors:</p>
+                        <div class="math-block">
+                            5α₁ + 9α₂ = -1<br>
+                            9α₁ + 17α₂ = 1
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h5>Step 2: Solving for α Values</h5>
+                        <p>Solving the system of equations gives us:</p>
+                        <div class="math-block">
+                            α₁ = -6.5<br>
+                            α₂ = 3.5
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h5>Step 3: Calculating the Weight Vector</h5>
+                        <p>The weight vector is calculated as:</p>
+                        <div class="math-block">
+                            ω = Σ(i=1 to m)αᵢSᵢ<br>
+                            ω = α₁S₁ + α₂S₂<br>
+                            ω = -6.5(5, 9) + 3.5(9, 17)<br>
+                            ω = (1, 0, -3)
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h5>Step 4: Finding the Bias Term</h5>
+                        <p>The bias term is calculated as:</p>
+                        <div class="math-block">
+                            b = -3
+                        </div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h5>Step 5: Final Hyperplane Equation</h5>
+                        <p>The optimal hyperplane equation is:</p>
+                        <div class="math-block">
+                            w·x + b = 0<br>
+                            (1, 0, -3)·(x₁, x₂, 1) - 3 = 0<br>
+                            x₁ - 3x₂ - 3 = 0
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Applications Section -->
+    <section id="applications" class="section">
+        <div class="container">
+            <h2 class="section-title">Applications of SVM</h2>
+            <div class="row">
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <img src="https://picsum.photos/seed/textclassification/400/250.jpg" class="card-img-top" alt="Text Classification">
+                        <div class="card-body">
+                            <h5 class="card-title">Text Classification</h5>
+                            <p class="card-text">SVMs are widely used for text categorization, spam detection, and sentiment analysis due to their effectiveness in high-dimensional spaces.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <img src="https://picsum.photos/seed/imageclassification/400/250.jpg" class="card-img-top" alt="Image Classification">
+                        <div class="card-body">
+                            <h5 class="card-title">Image Classification</h5>
+                            <p class="card-text">SVMs can be used for image recognition tasks, particularly when combined with feature extraction techniques.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <img src="https://picsum.photos/seed/bioinformatics/400/250.jpg" class="card-img-top" alt="Bioinformatics">
+                        <div class="card-body">
+                            <h5 class="card-title">Bioinformatics</h5>
+                            <p class="card-text">SVMs are applied in protein classification, cancer classification, and gene expression analysis.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <img src="https://picsum.photos/seed/finance/400/250.jpg" class="card-img-top" alt="Financial Analysis">
+                        <div class="card-body">
+                            <h5 class="card-title">Financial Analysis</h5>
+                            <p class="card-text">SVMs are used for credit scoring, bankruptcy prediction, and stock market forecasting.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <img src="https://picsum.photos/seed/medical/400/250.jpg" class="card-img-top" alt="Medical Diagnosis">
+                        <div class="card-body">
+                            <h5 class="card-title">Medical Diagnosis</h5>
+                            <p class="card-text">SVMs help in disease prediction and diagnosis based on patient data and medical imaging.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <img src="https://picsum.photos/seed/handwriting/400/250.jpg" class="card-img-top" alt="Handwriting Recognition">
+                        <div class="card-body">
+                            <h5 class="card-title">Handwriting Recognition</h5>
+                            <p class="card-text">SVMs are effective in recognizing handwritten characters and digits for various applications.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Advantages and Disadvantages Section -->
+    <section id="pros-cons" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">Advantages and Disadvantages</h2>
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="fas fa-thumbs-up me-2"></i>Advantages</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Effective in high-dimensional spaces
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Memory efficient as it uses a subset of training points
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Versatile with different kernel functions
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Works well with clear margin of separation
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    Robust against overfitting, especially in high-dimensional space
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-danger text-white">
+                            <h5 class="mb-0"><i class="fas fa-thumbs-down me-2"></i>Disadvantages</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">
+                                    <i class="fas fa-times text-danger me-2"></i>
+                                    Poor performance on large datasets
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-times text-danger me-2"></i>
+                                    Sensitive to noise and parameter selection
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-times text-danger me-2"></i>
+                                    Doesn't directly provide probability estimates
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-times text-danger me-2"></i>
+                                    Computationally intensive during training
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-times text-danger me-2"></i>
+                                    Difficult to understand and interpret the model
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Demo Section -->
+    <section id="demo" class="section">
+        <div class="container">
+            <h2 class="section-title">Interactive SVM Demo</h2>
+            <p>Try this interactive demo to understand how SVM works with different parameters and kernel functions.</p>
+            
+            <div class="interactive-demo">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <h5>Adjust Parameters</h5>
+                        <div class="mb-3">
+                            <label for="kernelSelect" class="form-label">Kernel Function</label>
+                            <select class="form-select" id="kernelSelect">
+                                <option value="linear">Linear</option>
+                                <option value="polynomial">Polynomial</option>
+                                <option value="rbf">RBF</option>
+                                <option value="sigmoid">Sigmoid</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="cParameter" class="form-label">C Parameter (Regularization)</label>
+                            <input type="range" class="form-range" id="cParameter" min="0.1" max="10" step="0.1" value="1">
+                            <div class="d-flex justify-content-between">
+                                <small>0.1 (Soft Margin)</small>
+                                <small id="cValue">1</small>
+                                <small>10 (Hard Margin)</small>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="gammaParameter" class="form-label">Gamma (for RBF kernel)</label>
+                            <input type="range" class="form-range" id="gammaParameter" min="0.1" max="10" step="0.1" value="1">
+                            <div class="d-flex justify-content-between">
+                                <small>0.1</small>
+                                <small id="gammaValue">1</small>
+                                <small>10</small>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" id="trainBtn">Train Model</button>
+                    </div>
+                    <div class="col-lg-6">
+                        <h5>Visualization</h5>
+                        <div class="bg-white p-3 rounded" style="height: 400px; display: flex; align-items: center; justify-content: center;">
+                            <div class="text-center">
+                                <i class="fas fa-chart-scatter fa-4x text-muted mb-3"></i>
+                                <p class="text-muted">Click "Train Model" to visualize the SVM decision boundary</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resources Section -->
+    <section id="resources" class="section bg-light">
+        <div class="container">
+            <h2 class="section-title">Additional Resources</h2>
+            <div class="row">
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-book fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Books</h5>
+                            <p class="card-text">"Pattern Recognition and Machine Learning" by Christopher Bishop</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-video fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Video Lectures</h5>
+                            <p class="card-text">Andrew Ng's Machine Learning Course on Coursera</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-code fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Code Libraries</h5>
+                            <p class="card-text">scikit-learn, LIBSVM, and e1071 (R)</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-file-alt fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Research Papers</h5>
+                            <p class="card-text">Original papers by Vapnik and Cortes (1995)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interview & Exam Questions Section -->
+    <section id="questions" class="section">
+        <div class="container">
+            <h2 class="section-title">Interview & Exam Questions</h2>
+            <p>Prepare for interviews and exams with these comprehensive questions about Support Vector Machines, ranging from one-word answers to detailed explanations.</p>
+            
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <button class="btn btn-outline-primary filter-btn active" data-filter="all">All Questions</button>
+                        <button class="btn btn-outline-primary filter-btn" data-filter="one-word">One Word</button>
+                        <button class="btn btn-outline-primary filter-btn" data-filter="conceptual">Conceptual</button>
+                        <button class="btn btn-outline-primary filter-btn" data-filter="mathematical">Mathematical</button>
+                        <button class="btn btn-outline-primary filter-btn" data-filter="practical">Practical</button>
+                        <button class="btn btn-outline-primary filter-btn" data-filter="comparison">Comparison</button>
+                        <button class="btn btn-outline-primary filter-btn" data-filter="parameter">Parameters</button>
+                        <button class="btn btn-outline-primary filter-btn" data-filter="advanced">Advanced</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12">
+                    <!-- One Word Questions -->
+                    <div class="question-card" data-category="one-word">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type one-word">One Word</span>
+                                        <h5 class="d-inline">What does SVM stand for?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> Support Vector Machine</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="one-word">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type one-word">One Word</span>
+                                        <h5 class="d-inline">What is the term for the distance between the hyperplane and the nearest data point?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> Margin</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="one-word">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type one-word">One Word</span>
+                                        <h5 class="d-inline">What are the data points closest to the hyperplane called?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> Support Vectors</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="one-word">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type one-word">One Word</span>
+                                        <h5 class="d-inline">What type of margin assumes data is perfectly linearly separable?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> Hard Margin</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Conceptual Questions -->
+                    <div class="question-card" data-category="conceptual">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type conceptual">Conceptual</span>
+                                        <h5 class="d-inline">Explain the basic idea behind Support Vector Machines.</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> Support Vector Machines work by finding an optimal hyperplane that separates data points of different classes with the maximum margin. The algorithm identifies support vectors (data points closest to the decision boundary) and uses them to define the hyperplane. The goal is to maximize the distance between the hyperplane and the nearest data points from each class, which improves the model's generalization ability.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="conceptual">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type conceptual">Conceptual</span>
+                                        <h5 class="d-inline">What is the difference between hard margin and soft margin SVM?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> Hard margin SVM assumes that the data is perfectly linearly separable and finds a hyperplane that perfectly separates the classes with maximum margin. Soft margin SVM, on the other hand, allows for some misclassification of data points by introducing a penalty parameter C. Soft margin is more practical for real-world data that may not be perfectly separable, as it provides a balance between maximizing the margin and minimizing classification errors.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="conceptual">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type conceptual">Conceptual</span>
+                                        <h5 class="d-inline">Why are support vectors important in SVM?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> Support vectors are critical to SVM because they are the data points that lie closest to the decision boundary and directly influence the position and orientation of the hyperplane. These points are the only ones that contribute to defining the margin, and removing non-support vectors from the dataset would not change the model. This property makes SVM memory efficient, as it only needs to store these critical points during prediction.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="conceptual">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type conceptual">Conceptual</span>
+                                        <h5 class="d-inline">What is the role of the C parameter in SVM?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> The C parameter in SVM is a regularization parameter that controls the trade-off between achieving a large margin and minimizing classification errors. A small C value creates a soft margin that allows more misclassifications but results in a wider margin, potentially improving generalization. A large C value creates a hard margin that penalizes misclassifications heavily, potentially leading to overfitting if the data contains noise or outliers.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Mathematical Questions -->
+                    <div class="question-card" data-category="mathematical">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type mathematical">Mathematical</span>
+                                        <h5 class="d-inline">Write the mathematical formulation of the SVM optimization problem.</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> The primal form of the SVM optimization problem is:</p>
+                                    <div class="math-block">
+                                        Minimize: ½||w||²<br>
+                                        Subject to: yᵢ(w·xᵢ + b) ≥ 1 for all i
+                                    </div>
+                                    <p>The dual form is:</p>
+                                    <div class="math-block">
+                                        Maximize: Σαᵢ - ½ΣΣαᵢαⱼyᵢyⱼ(xᵢ·xⱼ)<br>
+                                        Subject to: αᵢ ≥ 0 and Σαᵢyᵢ = 0
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="mathematical">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type mathematical">Mathematical</span>
+                                        <h5 class="d-inline">How is the decision function in SVM formulated?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> The decision function in SVM is formulated as:</p>
+                                    <div class="math-block">
+                                        f(x) = sign(w·x + b)
+                                    </div>
+                                    <p>Where w is the weight vector, x is the input feature vector, and b is the bias term. In the dual formulation, this can be expressed as:</p>
+                                    <div class="math-block">
+                                        f(x) = sign(Σαᵢyᵢ(xᵢ·x) + b)
+                                    </div>
+                                    <p>When using kernel functions, the dot product is replaced with the kernel function:</p>
+                                    <div class="math-block">
+                                        f(x) = sign(ΣαᵢyᵢK(xᵢ, x) + b)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="mathematical">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type mathematical">Mathematical</span>
+                                        <h5 class="d-inline">Given the following data points: S₁ = (2, 3) with label +1 and S₂ = (4, 1) with label -1, find the optimal hyperplane.</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> To find the optimal hyperplane, we need to solve for the weight vector w and bias b.</p>
+                                    <p>First, we set up the constraint equations:</p>
+                                    <div class="math-block">
+                                        2w₁ + 3w₂ + b = 1<br>
+                                        4w₁ + 1w₂ + b = -1
+                                    </div>
+                                    <p>Subtracting the second equation from the first:</p>
+                                    <div class="math-block">
+                                        -2w₁ + 2w₂ = 2<br>
+                                        -w₁ + w₂ = 1<br>
+                                        w₂ = w₁ + 1
+                                    </div>
+                                    <p>Substituting back into the first equation:</p>
+                                    <div class="math-block">
+                                        2w₁ + 3(w₁ + 1) + b = 1<br>
+                                        5w₁ + 3 + b = 1<br>
+                                        5w₁ + b = -2
+                                    </div>
+                                    <p>For the optimal hyperplane, we want to maximize the margin, which means minimizing ||w||. This gives us w = (1, 2) and b = -7.</p>
+                                    <p>Therefore, the optimal hyperplane equation is:</p>
+                                    <div class="math-block">
+                                        x₁ + 2x₂ - 7 = 0
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Practical Questions -->
+                    <div class="question-card" data-category="practical">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type practical">Practical</span>
+                                        <h5 class="d-inline">When would you choose a linear kernel over an RBF kernel?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> You would choose a linear kernel over an RBF kernel in the following situations:</p>
+                                    <ul>
+                                        <li>When the number of features is very large compared to the number of samples</li>
+                                        <li>When the data is linearly separable or approximately linearly separable</li>
+                                        <li>When computational efficiency is a priority, as linear kernels are faster to train</li>
+                                        <li>When interpretability is important, as linear models are easier to interpret</li>
+                                        <li>When you have limited computational resources</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="practical">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type practical">Practical</span>
+                                        <h5 class="d-inline">How would you handle imbalanced datasets in SVM?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> To handle imbalanced datasets in SVM, you can use the following approaches:</p>
+                                    <ul>
+                                        <li><strong>Class weights:</strong> Assign different penalty parameters (C) to different classes, giving higher weight to the minority class</li>
+                                        <li><strong>Resampling techniques:</strong> Use oversampling (like SMOTE) for the minority class or undersampling for the majority class</li>
+                                        <li><strong>Threshold adjustment:</strong> Adjust the decision threshold to improve performance on the minority class</li>
+                                        <li><strong>Ensemble methods:</strong> Combine multiple SVM models trained on balanced subsets of the data</li>
+                                        <li><strong>Anomaly detection approach:</strong> Treat the minority class as anomalies and use one-class SVM</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="practical">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type practical">Practical</span>
+                                        <h5 class="d-inline">How would you implement SVM for multi-class classification?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> SVM is inherently a binary classifier, but it can be extended to multi-class classification using two main approaches:</p>
+                                    <ul>
+                                        <li><strong>One-vs-Rest (OvR):</strong> Train one SVM per class, where each SVM separates that class from all other classes. During prediction, the class with the highest decision function value is chosen.</li>
+                                        <li><strong>One-vs-One (OvO):</strong> Train one SVM for each pair of classes. For N classes, this results in N(N-1)/2 classifiers. During prediction, each classifier votes for a class, and the class with the most votes is selected.</li>
+                                    </ul>
+                                    <p>OvR is computationally more efficient for a large number of classes, while OvO may perform better in some cases but requires training more classifiers.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Comparison Questions -->
+                    <div class="question-card" data-category="comparison">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type comparison">Comparison</span>
+                                        <h5 class="d-inline">Compare SVM with logistic regression.</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> SVM and logistic regression are both popular classification algorithms, but they have key differences:</p>
+                                    <ul>
+                                        <li><strong>Objective:</strong> SVM aims to find the optimal hyperplane with maximum margin, while logistic regression models the probability of class membership.</li>
+                                        <li><strong>Decision boundary:</strong> SVM focuses on points near the boundary (support vectors), while logistic regression considers all data points.</li>
+                                        <li><strong>Kernel trick:</strong> SVM can use kernel functions to handle non-linear data, while standard logistic regression is linear.</li>
+                                        <li><strong>Probabilistic output:</strong> Logistic regression naturally provides probability estimates, while SVM requires additional methods (like Platt scaling) for probabilities.</li>
+                                        <li><strong>Performance:</strong> SVM often performs better in high-dimensional spaces with clear margin of separation, while logistic regression may be better when the data is not clearly separable.</li>
+                                        <li><strong>Computational complexity:</strong> SVM training can be more computationally intensive, especially with large datasets.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="comparison">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type comparison">Comparison</span>
+                                        <h5 class="d-inline">Compare SVM with decision trees.</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> SVM and decision trees are both classification algorithms but with different characteristics:</p>
+                                    <ul>
+                                        <li><strong>Interpretability:</strong> Decision trees are highly interpretable and can be visualized, while SVM models are more like black boxes.</li>
+                                        <li><strong>Decision boundary:</strong> SVM creates a single global decision boundary, while decision trees create piecewise constant regions.</li>
+                                        <li><strong>Feature importance:</strong> Decision trees naturally provide feature importance, while SVM doesn't directly indicate feature importance.</li>
+                                        <li><strong>Handling non-linearity:</strong> SVM uses kernel functions to handle non-linear data, while decision trees naturally handle non-linearity through hierarchical partitioning.</li>
+                                        <li><strong>Sensitivity to data:</strong> SVM is sensitive to feature scaling, while decision trees are not.</li>
+                                        <li><strong>Overfitting:</strong> Decision trees are prone to overfitting, especially deep trees, while SVM is generally more robust against overfitting in high-dimensional spaces.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="comparison">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type comparison">Comparison</span>
+                                        <h5 class="d-inline">Compare different kernel functions used in SVM.</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> Different kernel functions have different characteristics and are suitable for different types of data:</p>
+                                    <ul>
+                                        <li><strong>Linear Kernel:</strong> Fastest to compute, works well for linearly separable data or when the number of features is large. Formula: K(xᵢ, xⱼ) = xᵢ·xⱼ</li>
+                                        <li><strong>Polynomial Kernel:</strong> Can model more complex decision boundaries, but requires tuning of degree parameter. Formula: K(xᵢ, xⱼ) = (γxᵢ·xⱼ + r)ᵈ</li>
+                                        <li><strong>RBF Kernel:</strong> Most popular choice for non-linear data, can handle complex relationships but requires tuning of gamma parameter. Formula: K(xᵢ, xⱼ) = exp(-γ||xᵢ - xⱼ||²)</li>
+                                        <li><strong>Sigmoid Kernel:</strong> Similar to a neural network, but less commonly used as it may not satisfy Mercer's theorem. Formula: K(xᵢ, xⱼ) = tanh(γxᵢ·xⱼ + r)</li>
+                                    </ul>
+                                    <p>In practice, it's common to start with a linear kernel and then try RBF if performance is insufficient. The choice of kernel depends on the data characteristics and computational requirements.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Parameter Questions -->
+                    <div class="question-card" data-category="parameter">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type parameter">Parameter</span>
+                                        <h5 class="d-inline">Explain the effect of different values of the regularization parameter C in SVM.</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> The regularization parameter C in SVM controls the trade-off between maximizing the margin and minimizing classification errors:</p>
+                                    <ul>
+                                        <li><strong>Small C (e.g., 0.01, 0.1):</strong> Creates a soft margin with a wider margin but allows more misclassifications. This leads to a simpler decision boundary that may underfit the training data but generalize better to unseen data. It's useful when the data contains noise or outliers.</li>
+                                        <li><strong>Medium C (e.g., 1, 10):</strong> Balances between margin width and classification errors. This is often a good starting point for many problems.</li>
+                                        <li><strong>Large C (e.g., 100, 1000):</strong> Creates a hard margin with a narrower margin but penalizes misclassifications heavily. This leads to a more complex decision boundary that may fit the training data well but risk overfitting. It's useful when the training data is clean and representative of the test data.</li>
+                                    </ul>
+                                    <p>Choosing the right C value is crucial for model performance and is typically done through cross-validation.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="parameter">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type parameter">Parameter</span>
+                                        <h5 class="d-inline">How does the gamma parameter affect the RBF kernel in SVM?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> The gamma parameter in the RBF kernel defines how much influence a single training example has:</p>
+                                    <ul>
+                                        <li><strong>Small Gamma (e.g., 0.001, 0.01):</strong> Creates a smoother decision boundary with a larger influence radius. Points far apart are considered similar, leading to a less complex model that may underfit but generalize well. It's useful when the data has a global structure.</li>
+                                        <li><strong>Medium Gamma (e.g., 0.1, 1):</strong> Balances between local and global influence. This is often a good starting point for many problems.</li>
+                                        <li><strong>Large Gamma (e.g., 10, 100):</strong> Creates a more complex decision boundary with a smaller influence radius. Only points close together are considered similar, leading to a more complex model that may fit the training data well but risk overfitting. It's useful when the data has fine-grained local patterns.</li>
+                                    </ul>
+                                    <p>The gamma parameter works in conjunction with the C parameter. A large gamma with a large C can lead to severe overfitting, while a small gamma with a small C can lead to underfitting.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="parameter">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type parameter">Parameter</span>
+                                        <h5 class="d-inline">What is the role of the degree parameter in the polynomial kernel?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> The degree parameter in the polynomial kernel controls the flexibility of the decision boundary:</p>
+                                    <ul>
+                                        <li><strong>Low Degree (e.g., 2):</strong> Creates a quadratic decision boundary that is less complex and more interpretable. It's useful when the relationship between features is expected to be quadratic or when you want to avoid overfitting.</li>
+                                        <li><strong>Medium Degree (e.g., 3):</strong> Creates a cubic decision boundary that can capture more complex relationships. This is often a good starting point for many problems.</li>
+                                        <li><strong>High Degree (e.g., 4, 5):</strong> Creates a highly flexible decision boundary that can capture intricate patterns. However, it increases the risk of overfitting and is computationally more expensive.</li>
+                                    </ul>
+                                    <p>The degree parameter works in conjunction with the C and gamma parameters. A high degree with a large C can lead to severe overfitting, while a low degree with a small C can lead to underfitting.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="parameter">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type parameter">Parameter</span>
+                                        <h5 class="d-inline">How would you tune the C and gamma parameters for an RBF kernel SVM?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> Tuning the C and gamma parameters for an RBF kernel SVM typically involves the following steps:</p>
+                                    <ol>
+                                        <li><strong>Define a search range:</strong> Use logarithmic scales for both parameters, such as C in [0.001, 0.01, 0.1, 1, 10, 100, 1000] and gamma in [0.001, 0.01, 0.1, 1, 10, 100, 1000].</li>
+                                        <li><strong>Choose a search strategy:</strong> Grid search exhaustively tries all combinations, while random search samples combinations randomly. For larger search spaces, consider Bayesian optimization.</li>
+                                        <li><strong>Use cross-validation:</strong> Evaluate each parameter combination using k-fold cross-validation to ensure robust performance estimates.</li>
+                                        <li><strong>Consider computational resources:</strong> If resources are limited, start with a coarse grid and then refine around the best parameters.</li>
+                                        <li><strong>Analyze the results:</strong> Look for patterns in the performance heatmap. Often, good performance is found in a "valley" of parameter combinations.</li>
+                                        <li><strong>Finalize the parameters:</strong> Once you've identified promising regions, you can do a finer search or use the best parameters directly.</li>
+                                    </ol>
+                                    <p>Remember that the optimal parameters depend on the specific dataset and problem. It's also important to consider the trade-off between model complexity and generalization performance.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="parameter">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type parameter">Parameter</span>
+                                        <h5 class="d-inline">What is the effect of the coef0 parameter in polynomial and sigmoid kernels?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> The coef0 parameter (also called r or constant term) in polynomial and sigmoid kernels controls the influence of higher-order versus lower-order terms:</p>
+                                    <ul>
+                                        <li><strong>In Polynomial Kernel:</strong> The coef0 parameter adds a constant term to the polynomial, allowing for more flexibility in the decision boundary.</li>
+                                        <ul>
+                                            <li><strong>Low coef0 (e.g., 0):</strong> Gives more weight to lower-order terms, resulting in a simpler decision boundary.</li>
+                                            <li><strong>High coef0 (e.g., 1):</strong> Gives more weight to higher-order terms, resulting in a more complex decision boundary.</li>
+                                        </ul>
+                                        <li><strong>In Sigmoid Kernel:</strong> The coef0 parameter acts as a threshold or bias term in the hyperbolic tangent function.</li>
+                                        <ul>
+                                            <li><strong>Low coef0:</strong> Shifts the sigmoid function to the left, making it more likely to output negative values.</li>
+                                            <li><strong>High coef0:</strong> Shifts the sigmoid function to the right, making it more likely to output positive values.</li>
+                                        </ul>
+                                    </ul>
+                                    <p>The coef0 parameter is less critical than C and gamma but can still impact model performance. It's often set to 0 or 1 as a starting point and then tuned if necessary.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="parameter">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type parameter">Parameter</span>
+                                        <h5 class="d-inline">How do parameter interactions affect SVM performance?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> SVM parameters don't work in isolation; their interactions significantly affect model performance:</p>
+                                    <ul>
+                                        <li><strong>C and Gamma Interaction (RBF Kernel):</strong>
+                                        <ul>
+                                            <li>Small C + Small Gamma: Creates a very smooth decision boundary that may underfit.</li>
+                                            <li>Small C + Large Gamma: Creates a complex decision boundary but with regularization to prevent overfitting.</li>
+                                            <li>Large C + Small Gamma: Creates a smooth decision boundary with strict classification, potentially leading to misclassifications.</li>
+                                            <li>Large C + Large Gamma: Creates a highly complex decision boundary that fits the training data closely but risks severe overfitting.</li>
+                                        </ul>
+                                        </li>
+                                        <li><strong>C and Degree Interaction (Polynomial Kernel):</strong>
+                                        <ul>
+                                            <li>Small C + Low Degree: Creates a simple decision boundary with regularization, potentially underfitting.</li>
+                                            <li>Large C + High Degree: Creates a highly complex decision boundary that fits the training data closely but risks overfitting.</li>
+                                        </ul>
+                                        </li>
+                                        <li><strong>Gamma and Degree Interaction (Polynomial Kernel):</strong>
+                                        <ul>
+                                            <li>Small Gamma + Low Degree: Creates a simple decision boundary that considers global patterns.</li>
+                                            <li>Large Gamma + High Degree: Creates a highly complex decision boundary that focuses on local patterns.</li>
+                                        </ul>
+                                        </li>
+                                    </ul>
+                                    <p>Understanding these interactions is crucial for effective parameter tuning. It's often helpful to visualize performance as a heatmap across parameter combinations to identify optimal regions.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Advanced Questions -->
+                    <div class="question-card" data-category="advanced">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type advanced">Advanced</span>
+                                        <h5 class="d-inline">How do you decide which decision boundary will be better for class separation?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> Deciding which decision boundary will be better for class separation involves several considerations:</p>
+                                    <ol>
+                                        <li><strong>Visual Analysis:</strong> For 2D or 3D data, visualizing the data can provide insights into the separability pattern. Look for linear vs. non-linear patterns, clusters, and outliers.</li>
+                                        <li><strong>Cross-Validation Performance:</strong> Use k-fold cross-validation to evaluate different models with various kernels and parameters. The model with the best validation performance is likely to have the better decision boundary.</li>
+                                        <li><strong>Margin Width:</strong> A wider margin generally indicates better generalization. Compare the margin widths of different decision boundaries.</li>
+                                        <li><strong>Complexity vs. Data Size:</strong> Simpler decision boundaries (linear) are preferable when data is limited or when there's risk of overfitting. More complex boundaries (non-linear) may be necessary for intricate patterns.</li>
+                                        <li><strong>Domain Knowledge:</strong> Understanding the problem domain can guide expectations about the appropriate decision boundary complexity.</li>
+                                        <li><strong>Statistical Tests:</strong> Use statistical tests to compare model performance and determine if differences are significant.</li>
+                                        <li><strong>Learning Curves:</strong> Analyze learning curves to identify if the model is underfitting or overfitting, which can indicate if the decision boundary is too simple or too complex.</li>
+                                    </ol>
+                                    <p>Ultimately, the best decision boundary is the one that balances model complexity with generalization performance on unseen data.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="advanced">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type advanced">Advanced</span>
+                                        <h5 class="d-inline">Explain the concept of the kernel trick in SVM and why it's computationally efficient.</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> The kernel trick is a mathematical technique that allows SVMs to operate in a high-dimensional feature space without explicitly computing the coordinates of the data in that space. Instead, it computes the inner products between the images of all pairs of data in the feature space.</p>
+                                    <p>The computational efficiency comes from several factors:</p>
+                                    <ul>
+                                        <li><strong>Avoiding Explicit Transformation:</strong> Instead of transforming data into a high-dimensional space (which could be infinite-dimensional), the kernel trick computes the dot product directly in the original space.</li>
+                                        <li><strong>Dual Formulation:</strong> The SVM optimization problem can be expressed in its dual form, which only depends on dot products between data points, not on the data points themselves.</li>
+                                        <li><strong>Sparsity:</strong> In the dual formulation, only support vectors have non-zero Lagrange multipliers, making the solution sparse and computationally efficient.</li>
+                                        <li><strong>Precomputed Kernel Matrix:</strong> The kernel matrix can be precomputed once and reused, reducing computational overhead.</li>
+                                    </ul>
+                                    <p>Mathematically, the kernel trick works by replacing the dot product xᵢ·xⱼ in the dual formulation with a kernel function K(xᵢ, xⱼ) that computes the dot product in the transformed space without explicitly performing the transformation.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="advanced">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type advanced">Advanced</span>
+                                        <h5 class="d-inline">How does SVM handle high-dimensional data compared to other algorithms?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> SVM has several advantages when handling high-dimensional data compared to other algorithms:</p>
+                                    <ul>
+                                        <li><strong>Effective in High Dimensions:</strong> SVM is particularly effective when the number of dimensions exceeds the number of samples, a scenario where many other algorithms struggle.</li>
+                                        <li><strong>Sparsity of Solution:</strong> The SVM solution depends only on support vectors, not on all data points. This sparsity makes it efficient in high dimensions.</li>
+                                        <li><strong>Regularization:</strong> The built-in regularization (maximizing margin) helps prevent overfitting in high-dimensional spaces.</li>
+                                        <li><strong>Kernel Trick:</strong> The kernel trick allows SVM to operate in even higher-dimensional spaces without computational penalties.</li>
+                                        <li><strong>Feature Selection:</strong> SVM implicitly performs feature selection by identifying only the most informative features (those associated with support vectors).</li>
+                                    </ul>
+                                    <p>Compared to other algorithms:</p>
+                                    <ul>
+                                        <li><strong>vs. Neural Networks:</strong> SVMs often require less data to train effectively in high dimensions and are less prone to overfitting with small datasets.</li>
+                                        <li><strong>vs. Decision Trees:</strong> Decision trees can struggle with high-dimensional data due to the curse of dimensionality, while SVMs are more robust.</li>
+                                        <li><strong>vs. k-NN:</strong> k-NN suffers significantly in high dimensions as distance metrics become less meaningful, while SVMs maintain their effectiveness.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="advanced">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type advanced">Advanced</span>
+                                        <h5 class="d-inline">Explain the relationship between SVM optimization and convex optimization.</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> SVM optimization is fundamentally a convex optimization problem, which has several important implications:</p>
+                                    <ul>
+                                        <li><strong>Global Optimum:</strong> Convex optimization problems have a single global optimum, not multiple local optima. This means the SVM solution is guaranteed to be the best possible solution.</li>
+                                        <li><strong>Efficient Algorithms:</strong> Convex problems can be solved efficiently using specialized algorithms like Sequential Minimal Optimization (SMO).</li>
+                                        <li><strong>Duality:</strong> Convex problems have strong duality properties, allowing the primal and dual formulations to have the same optimal value. This is crucial for the kernel trick.</li>
+                                        <li><strong>KKT Conditions:</strong> The Karush-Kuhn-Tucker (KKT) conditions provide necessary and sufficient conditions for optimality in convex problems, which are used to derive the SVM solution.</li>
+                                    </ul>
+                                    <p>The SVM optimization problem can be expressed as:</p>
+                                    <div class="math-block">
+                                        Minimize: ½||w||² + CΣξᵢ<br>
+                                        Subject to: yᵢ(w·xᵢ + b) ≥ 1 - ξᵢ, ξᵢ ≥ 0
+                                    </div>
+                                    <p>This is a convex quadratic programming problem because:</p>
+                                    <ul>
+                                        <li>The objective function (½||w||² + CΣξᵢ) is convex in w and ξ</li>
+                                        <li>The constraints are linear in w, b, and ξ</li>
+                                        <li>The feasible region defined by the constraints is a convex set</li>
+                                    </ul>
+                                    <p>These properties ensure that any local minimum is also a global minimum, making the SVM optimization problem well-posed and solvable with efficient algorithms.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="advanced">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type advanced">Advanced</span>
+                                        <h5 class="d-inline">How would you implement SVM for large-scale datasets with millions of samples?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> Implementing SVM for large-scale datasets requires special techniques to handle computational and memory challenges:</p>
+                                    <ol>
+                                        <li><strong>Stochastic Gradient Descent (SGD):</strong> Use SGD-based SVM implementations that process data in mini-batches rather than all at once. Libraries like scikit-learn's SGDClassifier can be configured to use the hinge loss (SVM loss function).</li>
+                                        <li><strong>Linear SVM Approximations:</strong> For very large datasets, consider using linear SVM approximations like Pegasos or LIBLINEAR, which are optimized for large-scale linear classification.</li>
+                                        <li><strong>Core Vector Machines:</strong> Core Vector Machines (CVM) approximate the decision boundary using a smaller set of core vectors, reducing computational complexity.</li>
+                                        <li><strong>Random Fourier Features:</strong> For non-linear SVMs, use Random Fourier Features to approximate kernel functions, allowing the use of linear SVM techniques on transformed data.</li>
+                                        <li><strong>Distributed Computing:</strong> Implement distributed versions of SVM using frameworks like Apache Spark's MLlib, which can handle large datasets across multiple machines.</li>
+                                        <li><strong>Incremental Learning:</strong> Use online learning algorithms that can update the model as new data arrives, without retraining from scratch.</li>
+                                        <li><strong>Feature Selection:</strong> Reduce dimensionality through feature selection techniques before applying SVM.</li>
+                                        <li><strong>Data Sampling:</strong> Use stratified sampling to create a representative subset of the data for training, then validate on the full dataset.</li>
+                                    </ol>
+                                    <p>The choice of technique depends on the specific characteristics of the dataset and the computational resources available. For most large-scale applications, linear SVMs with SGD or distributed implementations are the most practical approach.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="advanced">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type advanced">Advanced</span>
+                                        <h5 class="d-inline">Explain how to obtain probability estimates from SVM predictions.</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> SVM doesn't naturally provide probability estimates, but several methods can be used to obtain them:</p>
+                                    <ol>
+                                        <li><strong>Platt Scaling:</strong> The most common method, Platt scaling fits a sigmoid function to map SVM decision values to probabilities. The function is of the form:</li>
+                                        <div class="math-block">
+                                            P(y=1|x) = 1 / (1 + exp(A·f(x) + B))
+                                        </div>
+                                        <p>Where f(x) is the SVM decision value, and A and B are parameters learned by maximizing the likelihood of the training data.</p>
+                                        
+                                        <li><strong>Isotonic Regression:</strong> A non-parametric approach that fits a monotonic function to map decision values to probabilities. It's more flexible than Platt scaling but requires more data.</li>
+                                        
+                                        <li><strong>Bayesian Approach:</strong> Bayesian inference can be applied to SVM to obtain posterior probabilities, though this is computationally intensive.</li>
+                                        
+                                        <li><strong>Pairwise Coupling:</strong> For multi-class SVM, pairwise coupling combines binary probabilities to produce multi-class probabilities.</li>
+                                        
+                                        <li><strong>Distance to Hyperplane:</strong> A simple approach where the distance of a point from the hyperplane is normalized to produce a probability-like score, though this is not a true probability.</li>
+                                    </ol>
+                                    <p><strong>Implementation Considerations:</strong></p>
+                                    <ul>
+                                        <li>Probability calibration should be performed on a separate validation set, not the training set, to avoid overfitting.</li>
+                                        <li>Platt scaling is implemented in most SVM libraries (e.g., scikit-learn's SVC with probability=True).</li>
+                                        <li>Calibrated probabilities are most reliable when the calibration set is representative of the test data.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="question-card" data-category="advanced">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="question-type advanced">Advanced</span>
+                                        <h5 class="d-inline">How does SVM compare to deep learning models in terms of performance and applicability?</h5>
+                                    </div>
+                                    <span class="toggle-answer"><i class="fas fa-chevron-down"></i></span>
+                                </div>
+                                <div class="question-answer">
+                                    <hr>
+                                    <p><strong>Answer:</strong> SVM and deep learning models have different strengths and are suitable for different scenarios:</p>
+                                    <p><strong>Performance Comparison:</strong></p>
+                                    <ul>
+                                        <li><strong>Small to Medium Datasets:</strong> SVM often outperforms deep learning models when the dataset is small to medium-sized, as deep learning models require large amounts of data to avoid overfitting.</li>
+                                        <li><strong>Large Datasets:</strong> Deep learning models typically outperform SVM on very large datasets, especially for complex tasks like image recognition or natural language processing.</li>
+                                        <li><strong>High-Dimensional Data:</strong> SVM excels in high-dimensional spaces with relatively few samples, a scenario where deep learning might struggle without extensive regularization.</li>
+                                        <li><strong>Feature Engineering:</strong> SVM requires careful feature engineering, while deep learning can automatically learn relevant features from raw data.</li>
+                                    </ul>
+                                    
+                                    <p><strong>Applicability:</strong></p>
+                                    <ul>
+                                        <li><strong>Interpretability:</strong> SVM models are generally more interpretable than deep neural networks, especially with linear kernels.</li>
+                                        <li><strong>Training Time:</strong> SVM training time scales quadratically with the number of samples, making it less suitable for very large datasets. Deep learning training can be parallelized more effectively.</li>
+                                        <li><strong>Hyperparameter Tuning:</strong> Both models require careful hyperparameter tuning, but SVM typically has fewer parameters to tune.</li>
+                                        <li><strong>Domain Adaptation:</strong> Deep learning models are more easily adaptable to different domains through transfer learning.</li>
+                                        <li><strong>Computational Resources:</strong> SVM can run on standard hardware, while deep learning often requires specialized hardware (GPUs) for efficient training.</li>
+                                    </ul>
+                                    
+                                    <p><strong>Hybrid Approaches:</strong></p>
+                                    <ul>
+                                        <li>Deep features extracted from neural networks can be used as input to SVM classifiers, combining the feature learning capabilities of deep learning with the classification strength of SVM.</li>
+                                        <li>Kernel methods can be applied to deep learning architectures to capture non-linear relationships more effectively.</li>
+                                    </ul>
+                                    
+                                    <p>In practice, the choice between SVM and deep learning depends on the specific problem, dataset size, available computational resources, and the importance of interpretability.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5>About This Guide</h5>
+                    <p>This comprehensive guide to Support Vector Machines is designed to help students and practitioners understand the concepts, mathematics, and applications of SVMs.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#introduction">Introduction</a></li>
+                        <li><a href="#concepts">Key Concepts</a></li>
+                        <li><a href="#math">Mathematical Foundation</a></li>
+                        <li><a href="#kernels">Kernel Functions</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Contact</h5>
+                    <p>For questions or feedback about this guide, please contact us at:</p>
+                    <p><i class="fas fa-envelope me-2"></i>info@svmguide.com</p>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center">
+                <p>&copy; 2023 SVM Guide. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script>
+        // Update C parameter value display
+        document.getElementById('cParameter').addEventListener('input', function() {
+            document.getElementById('cValue').textContent = this.value;
+        });
+        
+        // Update Gamma parameter value display
+        document.getElementById('gammaParameter').addEventListener('input', function() {
+            document.getElementById('gammaValue').textContent = this.value;
+        });
+        
+        // Train button functionality
+        document.getElementById('trainBtn').addEventListener('click', function() {
+            // In a real implementation, this would train an SVM model and visualize the results
+            alert('In a real implementation, this would train an SVM model with the selected parameters and visualize the decision boundary.');
+        });
+        
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // Toggle answer visibility
+        document.querySelectorAll('.toggle-answer').forEach(button => {
+            button.addEventListener('click', function() {
+                const answer = this.closest('.card-body').querySelector('.question-answer');
+                answer.classList.toggle('show');
+                
+                // Change icon based on visibility
+                const icon = this.querySelector('i');
+                if (answer.classList.contains('show')) {
+                    icon.classList.remove('fa-chevron-down');
+                    icon.classList.add('fa-chevron-up');
+                } else {
+                    icon.classList.remove('fa-chevron-up');
+                    icon.classList.add('fa-chevron-down');
+                }
+            });
+        });
+        
+        // Filter questions by category
+        document.querySelectorAll('.filter-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // Update active button
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                
+                // Show/hide questions based on filter
+                document.querySelectorAll('.question-card').forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
